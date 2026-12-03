@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparación de datos · Matriz KPI 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --p:#1F4E78; --p-suave:#e8f0f8; --txt:#1d2630; --gris:#667085; --borde:#e4e9f0; --fondo:#f4f6fa; --verde:#1e7b4a; --rojo:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--txt); background:var(--fondo); font-size:14px; }
+
+  .top { background:#fff; border-bottom:1px solid var(--borde); padding:16px 28px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .top h1 { margin:0; font-size:20px; }
+  .top .sub { color:var(--gris); font-size:13px; margin-top:4px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { font-size:12px; padding:4px 10px; border-radius:999px; background:#eef2f6; color:#475467; border:1px solid var(--borde); }
+  .chip.ok { background:#e7f6ee; color:var(--verde); border-color:#bfe5cf; }
+  .chip.no { background:#fff; color:#98a2b3; border-style:dashed; }
+
+  main { padding:20px 28px 40px; max-width:1500px; margin:0 auto; }
+  .panel { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:16px 18px; margin-bottom:14px; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+  .panel-titulo { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--p); margin:0 0 12px; }
+
+  .carga { display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .carga p { margin:0; color:var(--gris); font-size:13px; max-width:640px; line-height:1.5; }
+  .grupo-btn { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .btn-archivo { display:inline-block; background:var(--p); color:#fff; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:700; font-size:14px; }
+  .btn-archivo:hover { filter:brightness(1.08); }
+  .btn-archivo input { display:none; }
+  .btn-link { background:none; border:none; color:var(--rojo); font:inherit; font-size:13px; cursor:pointer; padding:6px; }
+  #log { margin-top:10px; font-size:13px; line-height:1.6; }
+  #log:empty { display:none; }
+  #log .ok { color:var(--verde); } #log .err { color:var(--rojo); }
+
+  .btn { font:inherit; font-size:13px; padding:8px 12px; border:1px solid #d0d5dd; border-radius:8px; background:#fff; cursor:pointer; color:var(--txt); }
+  .btn:hover { background:#f9fafb; }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .btn.primario { background:var(--p); color:#fff; border-color:var(--p); }
+  .btn.primario:hover { filter:brightness(1.08); background:var(--p); }
+
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:14px; }
+  .card { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:14px 16px; }
+  .card .lbl { font-size:12px; color:var(--gris); }
+  .card .val { font-size:24px; font-weight:700; margin-top:4px; }
+
+  .fila-tabs { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .etq { font-size:12px; color:var(--gris); font-weight:700; min-width:90px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .tab { font:inherit; font-size:13px; padding:6px 12px; border:1px solid #d0d5dd; border-radius:999px; background:#fff; cursor:pointer; color:var(--txt); }
+  .tab:hover { border-color:var(--p); }
+  .tab.activa { background:var(--p); color:#fff; border-color:var(--p); }
+  .tab .n { opacity:.75; margin-left:6px; font-size:12px; }
+
+  .filtros-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; margin-top:6px; }
+  .campo-fila { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; align-content:start; }
+  .campo { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--gris); }
+  .campo select, .campo input { font:inherit; font-size:13px; padding:8px 10px; border:1px solid #d0d5dd; border-radius:8px; background:#fff; color:var(--txt); }
+  .campo-inline { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--gris); }
+  .campo-inline select { font:inherit; font-size:13px; padding:7px 8px; border:1px solid #d0d5dd; border-radius:8px; background:#fff; color:var(--txt); max-width:260px; }
+  @media (max-width: 900px) { .filtros-grid { grid-template-columns:1fr; } main { padding:14px; } }
+
+  .acciones { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  .meta { color:var(--gris); font-size:13px; }
+  #copiaMsg { color:var(--gris); font-size:13px; min-height:18px; margin-bottom:8px; }
+
+  .tabla-wrap { background:#fff; border:1px solid var(--borde); border-radius:12px; overflow:auto; max-height:62vh; }
+  table { border-collapse:separate; border-spacing:0; width:100%; min-width:1700px; }
+  thead th { position:sticky; top:0; background:#f2f5f9; color:#344054; font-size:12px; font-weight:700; text-align:left; padding:10px; border-bottom:1px solid var(--borde); white-space:nowrap; cursor:pointer; z-index:1; }
+  thead th:hover { background:#e8eef6; }
+  td { padding:9px 10px; border-bottom:1px solid #f0f2f5; font-size:13px; white-space:nowrap; }
+  tbody tr:nth-child(even) { background:#fbfcfd; }
+  tbody tr:hover { background:#eef5fc; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  td.item { white-space:normal; min-width:260px; max-width:340px; }
+  .neg { color:var(--rojo); } .pos { color:var(--verde); }
+  .vacio { text-align:center; padding:40px 20px; color:var(--gris); }
+
+  .pag { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-top:10px; font-size:13px; color:var(--gris); }
+  .pag button { font:inherit; padding:6px 12px; border:1px solid #d0d5dd; border-radius:8px; background:#fff; cursor:pointer; }
+  .pag button:disabled { opacity:.4; cursor:default; }
+  [hidden] { display: none !important; }
+  .faro { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; color:#fff; white-space:nowrap; }
+  .faro.Rojo { background:#D4353E; }
+  .faro.Amarillo { background:#F9CD17; color:#3a3000; }
+  .faro.Verde { background:#458039; }
+  .faro.Azul { background:#366FCC; }
+  .faro.Gris { background:#DCDCDC; color:#333; }
+  .faros-resumen table td, .faros-resumen table th { text-align:center; }
+  .faros-resumen table td:first-child, .faros-resumen table th:first-child { text-align:left; }
+  .btn-faros { background:#D4353E; color:#fff; border:none; }
+  .acceso-faros { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .vista-cab { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .vista-cab h2 { margin:0; font-size:20px; }
+  .meses-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; }
+  .mes-card { background:#fff; border:1px solid #e3e6ea; border-radius:12px; padding:16px 18px; text-align:left; cursor:pointer; font:inherit; color:inherit; transition:border-color .15s, box-shadow .15s, background .15s; }
+  .mes-card:hover { border-color:#D4353E; box-shadow:0 2px 10px rgba(212,53,62,.12); }
+  .mes-card[aria-expanded="true"] { border-color:#D4353E; background:#fff6f6; box-shadow:0 0 0 2px rgba(212,53,62,.18); }
+  .mes-card:disabled { opacity:.45; cursor:default; }
+  .mes-card .nombre { font-size:13px; color:#5b6470; text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
+  .mes-card .numero { font-size:34px; font-weight:700; color:#D4353E; line-height:1.1; margin:6px 0 4px; }
+  .mes-card .detalle-txt { font-size:12px; color:#5b6470; }
+  .mes-card .ver { font-size:12px; color:#D4353E; margin-top:8px; font-weight:600; }
+  .detalle-mes { margin-top:18px; background:#fff; border:1px solid #e3e6ea; border-radius:12px; padding:18px; }
+  .detalle-mes .cab { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .detalle-mes .cab h3 { margin:0; font-size:17px; }
+  .detalle-mes .tabla-wrap { max-height:620px; overflow:auto; }
+  .faro-vacio { color:#9aa3ad; }
+  .seg { display:inline-flex; flex-wrap:wrap; gap:6px; background:#f1f3f5; padding:5px; border-radius:10px; }
+  .seg button { border:none; background:transparent; padding:8px 14px; border-radius:8px; font:inherit; font-size:13px; color:#33404d; cursor:pointer; }
+  .seg button:hover { background:#e4e8ec; }
+  .seg button[aria-pressed="true"] { background:#fff; color:#D4353E; font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .filtro-faro { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:6px 0 16px; }
+  .filtro-faro .etq { font-size:12px; color:#5b6470; text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
+  .accesos { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; }
+  .accesos .panel { margin:0; }
+  .btn-acciones { background:#1F4E78; color:#fff; border:none; }
+  .kpis { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 14px; }
+  .kpi { flex:1 1 150px; background:#fff; border:1px solid #e3e6ea; border-radius:10px; padding:10px 14px; display:flex; align-items:baseline; gap:8px; }
+  .kpi-n { font-size:20px; font-weight:700; color:#33404d; }
+  .kpi-t { font-size:12px; color:#5b6470; }
+  .kpi.rojo .kpi-n { color:#D4353E; } .kpi.ambar .kpi-n { color:#9a7400; } .kpi.verde .kpi-n { color:#2f6b35; } .kpi.azul .kpi-n { color:#1F4E78; }
+  .kpi.clicable { cursor:pointer; transition:box-shadow .15s, transform .15s; }
+  .kpi.clicable:hover { transform:translateY(-1px); box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .kpi.clicable:focus-visible { outline:2px solid #1F4E78; outline-offset:2px; }
+  .kpi.activo { box-shadow:0 0 0 2px #1F4E78; background:#f3f7fb; }
+  .filtro-acc { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .buscar-acc { padding:7px 10px; border:1px solid #d4d9df; border-radius:8px; min-width:220px; font:inherit; font-size:13px; }
+  .acc-tabla { border:1px solid #e3e6ea; border-radius:10px; overflow:hidden; background:#fff; }
+  .acc-head, .acc-row { display:grid; grid-template-columns:var(--cols); align-items:start; }
+  .acc-head { background:#f6f8fa; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:#5b6470; font-weight:700; border-bottom:1px solid #e3e6ea; }
+  .acc-head > div, .acc-row > div { padding:9px 12px; min-width:0; }
+  .acc-row { border-bottom:1px solid #eef1f4; font-size:13px; }
+  .acc-row:last-child { border-bottom:0; }
+  .acc-row.req { box-shadow:inset 3px 0 0 #D4353E; }
+  .acc-row > .acc-detalle { grid-column:1 / -1; }
+  .acc-nombre { font-weight:600; line-height:1.3; }
+  .acc-sub { font-size:11px; color:#5b6470; margin-top:3px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .cod { font-family:ui-monospace,Consolas,monospace; background:#eef1f4; border-radius:4px; padding:0 5px; color:#33404d; }
+  .acc-celda { display:flex; flex-direction:column; gap:6px; }
+  .acc-c { display:flex; flex-direction:column; gap:3px; }
+  .acc-txt { font-size:12px; line-height:1.35; color:#2b3440; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .acc-vacio { color:#9aa3ad; font-size:12px; }
+  .est { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:700; width:max-content; }
+  .est.Completado { background:#e3f1e5; color:#1e6b34; }
+  .est.Pendiente { background:#fff1c7; color:#7a5600; }
+  .est.Desfasado { background:#fde2e2; color:#9b1c1c; }
+  .est.otro { background:#eef1f4; color:#33404d; }
+  .acc-estado { display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+  .acc-badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; color:#fff; white-space:nowrap; }
+  .acc-badge.rojo { background:#D4353E; } .acc-badge.verde { background:#458039; }
+  .acc-alerta { font-size:11px; color:#9b1c1c; font-weight:600; }
+  .acc-detalle { border-top:1px dashed #e3e6ea; background:#fafbfc; padding:8px 12px; font-size:12px; color:#5b6470; }
+  .acc-detalle summary { cursor:pointer; color:#1F4E78; font-weight:600; font-size:12px; }
+  .acc-detalle .bloque { margin-top:8px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px 20px; }
+  .acc-detalle b { color:#33404d; }
+  .vacio-acc { color:#5b6470; padding:16px 0; font-size:13px; }
+  @media (max-width:900px) {
+    .acc-head { display:none; }
+    .acc-row { grid-template-columns:1fr !important; }
+    .acc-row > div { padding:6px 12px; }
+  }
+
+  /* ---- tema de preparación de datos (estilo de flujo) ---- */
+  :root {
+    --p:#1f5fa8; --p-suave:#e9f1fb; --txt:#1b2633; --gris:#5f6b7a; --borde:#dde3eb;
+    --fondo:#f3f5f8; --verde:#1d7a4a; --rojo:#b42318; --ambar:#9a6200; --sombra:0 1px 2px rgba(16,24,40,.06);
+  }
+  body { font-family:"Source Sans 3", "Segoe UI", Arial, sans-serif; font-size:14px; line-height:1.45; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+  :focus-visible { outline:2px solid var(--p); outline-offset:2px; }
+  .top { padding:14px 28px; }
+  .top h1 { font-size:22px; font-weight:700; letter-spacing:-.01em; }
+  .top .sub { font-size:13px; }
+  .chip { font-size:12px; padding:3px 10px; }
+  .flujo { display:flex; gap:18px; padding:14px 28px; background:#fff; border-bottom:1px solid var(--borde); overflow-x:auto; }
+  .paso { position:relative; flex:1 1 0; min-width:190px; display:flex; align-items:center; gap:10px; padding:9px 14px; border:1px solid var(--borde); border-radius:10px; background:#fff; }
+  .paso:not(:last-child)::after { content:""; position:absolute; right:-14px; top:50%; width:12px; height:2px; background:#c3cad5; }
+  .paso .num { flex:0 0 26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--p-suave); color:var(--p); font-weight:700; font-size:13px; }
+  .paso.hecho .num { background:var(--verde); color:#fff; }
+  .paso b { display:block; font-size:13px; font-weight:600; }
+  .paso small { display:block; color:var(--gris); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  main { max-width:1440px; padding:20px 28px 48px; }
+  .panel { border-radius:10px; box-shadow:var(--sombra); padding:18px 20px; }
+  .panel-titulo { font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--p); }
+  .card { border-radius:10px; box-shadow:var(--sombra); }
+  .card .val { font-variant-numeric:tabular-nums; }
+  .btn, .tab, .campo select, .campo-inline select, .btn-archivo { border-radius:8px; }
+  .btn.primario { font-weight:600; }
+  .tab { font-size:13px; }
+  .tab.activa { font-weight:600; }
+  .campo { font-size:12px; font-weight:600; color:#425166; }
+  .campo select { font-weight:400; color:var(--txt); }
+  .tabla-wrap { border:1px solid var(--borde); border-radius:10px; background:#fff; box-shadow:var(--sombra); overflow:auto; }
+  .tabla-wrap th { position:sticky; top:0; z-index:1; background:#f6f8fb; color:#425166; font-size:12px; font-weight:600; text-align:left; padding:9px 10px; border-bottom:1px solid var(--borde); white-space:nowrap; }
+  .tabla-wrap td { padding:8px 10px; border-bottom:1px solid #eef1f5; font-size:13px; }
+  .tabla-wrap tbody tr:hover td { background:#f5f9ff; }
+  .kpi { border-radius:10px; box-shadow:var(--sombra); }
+  .kpi.activo { background:var(--p-suave); }
+  .acceso-faros .btn-faros, .acceso-faros .btn-acciones { background:var(--p); color:#fff; border-color:var(--p); font-weight:600; }
+  .acceso-faros .btn-faros:disabled, .acceso-faros .btn-acciones:disabled { background:#e4e9f0; color:#8a94a3; border-color:#e4e9f0; opacity:1; }
+  .meta { font-size:12px; }
+  @media (max-width:900px) { .flujo { flex-wrap:wrap; } .paso { flex:1 1 100%; } .paso:not(:last-child)::after { display:none; } }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }
+
+  /* ---- v2: flujo de datos, cabecera compacta y sin scroll en la matriz ---- */
+  #cards, #flujo { display:none; }
+  main { padding:12px 24px 24px; }
+  .top { padding:10px 24px; gap:12px; }
+  .top h1 { font-size:19px; }
+  .top .accesos { display:flex; grid-template-columns:none; gap:8px; flex-wrap:wrap; margin:0; }
+  .top .acceso-faros { display:flex; align-items:center; gap:10px; padding:6px 10px; margin:0; box-shadow:none; border-radius:8px; }
+  .top .acceso-faros .panel-titulo { margin:0; font-size:11px; }
+  .top .acceso-faros .meta { font-size:11.5px; white-space:nowrap; }
+  .top .acceso-faros .btn { padding:6px 10px; font-size:12px; }
+  .lienzo { background:#fff; border:1px solid var(--borde); border-radius:10px; box-shadow:var(--sombra); padding:12px 16px 8px; margin-bottom:10px; }
+  .lienzo-cab { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:4px; }
+  .lienzo-cab .panel-titulo { margin:0 0 2px; }
+  #lienzo { width:100%; height:auto; display:block; max-height:236px; }
+  #lienzo .nodo text { font-family:inherit; }
+  #log { margin-top:0; }
+  #log:empty { display:none; }
+  .panel { padding:12px 16px; margin-bottom:10px; }
+  .fila-tabs { margin-bottom:6px; }
+  .etq { min-width:96px; font-size:12px; }
+  .tabs { display:inline-flex; border:1px solid var(--borde); border-radius:8px; overflow:hidden; background:#fff; }
+  .tab { border:none; border-radius:0; padding:6px 14px; font-size:12.5px; background:#fff; }
+  .tab + .tab { border-left:1px solid var(--borde); }
+  .tab:hover { background:#f5f9ff; border-color:transparent; }
+  .tab.activa { background:var(--p); color:#fff; }
+  .filtros-grid { display:flex; flex-wrap:wrap; gap:10px 14px; margin-top:4px; }
+  .filtros-grid > * { flex:1 1 150px; }
+  .campo-fila { display:flex; flex-wrap:wrap; gap:10px 14px; }
+  .campo-fila .campo { flex:1 1 150px; }
+  .campo select { padding:6px 9px; font-size:12.5px; }
+  .tabla-wrap { max-height:calc(100vh - 420px); min-height:200px; }
+  .pag { margin-top:6px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Matriz de resultados</h1>
+    <div class="sub" id="subtitulo">Sin datos cargados</div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="accesos">
+  <section class="panel acceso-faros">
+    <div>
+      <div class="panel-titulo">Faros rojos</div>
+      <div class="meta" id="farosResumenTexto">Sin meses cargados</div>
+    </div>
+    <button class="btn btn-faros" id="btnFarosRojos" type="button">Ir a faros rojos indicadores</button>
+  </section>
+  <section class="panel acceso-faros">
+    <div>
+      <div class="panel-titulo">Acciones</div>
+      <div class="meta" id="accResumenTexto">Sin acciones cargadas</div>
+    </div>
+    <button class="btn btn-acciones" id="btnAcciones" type="button">Ir a acciones</button>
+  </section>
+  <section class="panel acceso-faros">
+    <div>
+      <div class="panel-titulo">Indicadores faltantes</div>
+      <div class="meta" id="faltResumenTexto">Sin datos cargados</div>
+    </div>
+    <button class="btn btn-faros" id="btnFaltantes" type="button">Ver reporte de faltantes</button>
+  </section>
+  </div>
+</header>
+<nav class="flujo" id="flujo" aria-label="Pasos de preparación de datos"></nav>
+
+<main>
+  <section class="lienzo" aria-label="Flujo de datos">
+    <div class="lienzo-cab">
+      <div>
+        <div class="panel-titulo">Flujo de datos</div>
+        <div class="meta">Catálogo, meses y acciones entran a la limpieza y se consolidan en la matriz</div>
+      </div>
+      <div class="grupo-btn">
+        <label class="btn-archivo">Cargar archivos .xlsx
+          <input type="file" id="fArch" accept=".xlsx" multiple>
+        </label>
+      </div>
+    </div>
+    <svg id="lienzo" viewBox="0 0 1000 236" role="img" aria-label="Diagrama del flujo de datos"></svg>
+    <div id="log"></div>
+  </section>
+
+  <div class="cards" id="cards"></div>
+
+  <section class="panel">
+    <div class="panel-titulo">Filtros</div>
+    <div class="fila-tabs"><span class="etq">Tipo</span><div class="tabs" id="tabsTipo"></div></div>
+    <div class="fila-tabs"><span class="etq">Tipo indicador</span><div class="tabs" id="tabsInd"></div></div>
+    <div class="filtros-grid">
+      <div class="campo-fila">
+        <label class="campo">Mes<select id="fMes"></select></label>
+        <label class="campo">Perspectiva<select id="fPersp"></select></label>
+        <label class="campo">Oficina<select id="fOfi"></select></label>
+        <label class="campo">Gerencia<select id="fGer"></select></label>
+      </div>
+      <div class="campo-fila">
+        <label class="campo">Desempeño · Sin dato
+          <select id="fNulDes">
+            <option value="">Mostrar todos</option>
+            <option value="quitar">Excluir Sin dato</option>
+            <option value="solo">Solo Sin dato</option>
+          </select>
+        </label>
+        <label class="campo">Desempeño Acumulado · Sin dato
+          <select id="fNulAcu">
+            <option value="">Mostrar todos</option>
+            <option value="quitar">Excluir Sin dato</option>
+            <option value="solo">Solo Sin dato</option>
+          </select>
+        </label>
+        <label class="campo">Buscar ítem o código
+          <input id="fTxt" type="search" placeholder="Ej. Calce de moneda, IND.0515">
+        </label>
+      </div>
+    </div>
+    <div style="margin-top:12px"><button class="btn" id="fLimpiar" type="button">Limpiar filtros</button></div>
+  </section>
+
+  <section class="panel acciones">
+    <div class="meta" id="meta"></div>
+    <div class="grupo-btn">
+      <button class="btn" id="btnCopiar" type="button">Copiar para Excel</button>
+      <button class="btn" id="btnExcel" type="button">Descargar Excel</button>
+      <label class="campo-inline">Área
+        <select id="fAreaExp"></select>
+      </label>
+      <button class="btn primario" id="btnExpArea" type="button">Excel por área (todos los meses)</button>
+      <button class="btn primario" id="btnInforme" type="button">Informe general</button>
+    </div>
+  </section>
+
+  <div id="copiaMsg"></div>
+
+  <div class="tabla-wrap">
+    <table>
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="pag">
+    <button id="prev" type="button">Anterior</button>
+    <span id="pagInfo"></span>
+    <button id="next" type="button">Siguiente</button>
+  </div>
+</main>
+
+<section id="vistaFaros" hidden style="max-width:1280px;margin:0 auto;padding:0 20px 40px;">
+  <div class="panel">
+    <div class="vista-cab">
+      <div>
+        <h2>Faros rojos indicadores</h2>
+        <div class="meta" id="farosMeta"></div>
+      </div>
+      <div class="grupo-btn">
+        <button class="btn" id="btnVolverMatriz" type="button">Volver a la matriz</button>
+        <button class="btn primario" id="btnExcelFaros" type="button">Descargar Excel</button>
+      </div>
+    </div>
+    <div class="filtro-faro">
+      <span class="etq">Mostrar</span>
+      <div class="seg" id="filtroFaro"></div>
+    </div>
+    <div id="farosMsg"></div>
+    <div id="farosMeses" class="meses-grid"></div>
+    <div id="farosDetalle"></div>
+  </div>
+</section>
+
+<section id="vistaFaltantes" hidden style="max-width:1280px;margin:0 auto;padding:0 20px 40px;">
+  <div class="panel">
+    <div class="vista-cab">
+      <div>
+        <h2>Reporte de indicadores faltantes</h2>
+        <div class="meta" id="faltMeta"></div>
+      </div>
+      <div class="grupo-btn">
+        <button class="btn" id="btnVolverFalt" type="button">Volver a la matriz</button>
+        <button class="btn primario" id="btnExcelFalt" type="button">Descargar Excel</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+      <label class="campo-inline">Mes <select id="fMesFalt"></select></label>
+      <label class="campo-inline">Tipo <select id="fTipoGenFalt">
+        <option value="">Todos</option>
+        <option value="Indicador">Indicador</option>
+        <option value="Objetivo estratégico">Objetivo estratégico</option>
+        <option value="Parámetro">Parámetro</option>
+      </select></label>
+      <label class="campo-inline">Tipo indicador <select id="fTipoFalt">
+        <option value="">Todos</option>
+        <option value="BSC">BSC - Estratégico</option>
+        <option value="KPI">Kpi - Operativo</option>
+        <option value="SIN">Sin clasificar</option>
+      </select></label>
+      <label class="campo-inline">Área <select id="fAreaFalt"></select></label>
+      <label class="campo-inline">Mostrar <select id="fEstadoFalt">
+        <option value="faltan">Faltan (todos)</option>
+        <option value="falta-realizado">Con meta, sin realizado</option>
+        <option value="falta-sin-meta">Sin meta ni realizado</option>
+        <option value="acumulado">Acumulado del mes anterior</option>
+        <option value="reportados">Reportados</option>
+        <option value="todos">Todos</option>
+      </select></label>
+    </div>
+    <div class="kpis" id="faltKpis"></div>
+    <div id="faltMsg"></div>
+    <div class="meta" id="faltNota" style="margin:0 0 12px;"></div>
+    <div class="tabla-wrap" id="faltTabla"></div>
+    <div id="faltPeriodos" style="margin-top:18px"></div>
+  </div>
+</section>
+
+<section id="vistaAcciones" hidden style="max-width:1280px;margin:0 auto;padding:0 20px 40px;">
+  <div class="panel">
+    <div class="vista-cab">
+      <div>
+        <h2>Acciones por indicador</h2>
+        <div class="meta" id="accMeta"></div>
+      </div>
+      <div class="grupo-btn">
+        <button class="btn" id="btnVolverAcc" type="button">Volver a la matriz</button>
+        <button class="btn primario" id="btnExcelAcc" type="button">Descargar Excel</button>
+      </div>
+    </div>
+    <div class="kpis" id="accKpis"></div>
+    <div class="filtro-acc">
+      <div class="seg" id="accSeg"></div>
+      <label class="campo-inline">Área <select id="accArea"></select></label>
+      <input id="accTxt" class="buscar-acc" type="search" placeholder="Buscar indicador o código">
+    </div>
+    <div id="accMsg"></div>
+    <div id="accLista" class="acc-lista"></div>
+  </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* ---------- estructura ---------- */
+const COLS = ["Mes","Orden Mes","Ítem","Tipo","Código del ítem","Perspectiva","Oficina","Tipo Indicador","Gerencia","Sub Área","Tendencia","Unidades de medida","Meta","Realizado","Desvío","Meta acumulada","Realizado acumulado","Desvío acumulado","% desvío acumulado","Desempeño Acumulado","Desempeño","Desempeño Acumulado Sin dato","Desempeño Sin dato","Nombre del ítem","Área"];
+const CAT_COLS = ["Nombre","Oficina","Gerencia","Área","Sub Área"];
+const NUM_COLS = new Set(["Orden Mes","Meta","Realizado","Desvío","Meta acumulada","Realizado acumulado","Desvío acumulado","% desvío acumulado","Desempeño","Desempeño Acumulado"]);
+const DEC_COLS = new Set(["Desempeño Acumulado"]);
+const NOMBRE = ["","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const MESES = {ene:1,enero:1,feb:2,febrero:2,mar:3,marzo:3,abr:4,abril:4,may:5,mayo:5,jun:6,junio:6,
+  jul:7,julio:7,ago:8,agosto:8,sep:9,sept:9,septiembre:9,set:9,oct:10,octubre:10,nov:11,noviembre:11,dic:12,diciembre:12};
+const PAGE = 100;
+const VACIO = "__vacio__";
+const ETIQ = { "BSC - Estratégico": "BSC · Estratégico", "Kpi - Operativo": "KPI · Operativo" };
+const fmtN = new Intl.NumberFormat("es-BO", { maximumFractionDigits: 2 });
+const fmtD = new Intl.NumberFormat("es-BO", { maximumFractionDigits: 4 });
+
+let ROWS = [];              // cada fila es un objeto indexado por nombre de columna
+let CATALOGO = new Map();   // código -> datos del catálogo
+let filtrado = [];
+let pagina = 0;
+let orden = { col: null, asc: true };
+let tipoActivo = "", indActivo = "";
+let DL = null;
+let faltMes = null, faltEstado = "faltan", faltArea = "", faltTipo = "", faltTipoGen = "";
+const MSG_SIN_DESCARGA = "Esta vista no permite descargar archivos. Abre la página desde su enlace de claude.ai y vuelve a intentar.";
+async function obtenerDL() {
+  if (DL) return DL;
+  try { DL = await window.claude.use("downloads"); } catch (e) { DL = null; }
+  return DL;
+}
+
+/* ---------- guardar archivo: visor si lo ofrece, si no descarga directa del navegador ---------- */
+async function guardarArchivo({ filename, data }) {
+  const visor = await obtenerDL();
+  if (visor) return visor.save({ filename, data });
+  const blob = new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = filename;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return { status: "saved" };
+}
+
+
+/* ---------- utilidades de limpieza ---------- */
+function sinAcentos(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+
+function mesDesdeNombre(nombre) {
+  const base = sinAcentos(nombre);
+  const claves = Object.keys(MESES).sort((a, b) => b.length - a.length);
+  for (const k of claves) {
+    if (new RegExp("(^|[^a-z])" + k + "([^a-z]|$)").test(base)) return MESES[k];
+  }
+  return null;
+}
+
+function limpiar(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "string") {
+    const s = v.trim();
+    if (["", "n", "na", "n/a", "-", "%"].includes(s.toLowerCase())) return null;
+    const pct = s.endsWith("%");
+    let core = pct ? s.slice(0, -1).trim() : s;
+    if (core.includes(",")) core = core.replace(/\./g, "").replace(",", ".");
+    const num = Number(core);
+    if (core === "" || Number.isNaN(num)) return s;
+    return pct ? num / 100 : num;
+  }
+  return v;
+}
+
+// IF ISNULL(x) THEN 0 ELSE MIN(MAX(FLOAT(REPLACE(REPLACE(REPLACE(x,".",""),"%",""),",","."))/100,0),1) END
+function reglaDesempeno(v) {
+  if (v === null || v === undefined || (typeof v === "string" && !v.trim())) return 0;
+  const s = String(v).replace(/\./g, "").replace(/%/g, "").replace(/,/g, ".");
+  const x = Number(s) / 100;
+  if (Number.isNaN(x)) return 0;
+  return Math.min(Math.max(x, 0), 1);
+}
+
+function esNuloMeta(v) {
+  if (v === null || v === undefined) return true;
+  const t = String(v).trim();
+  return t === "" || t.toUpperCase() === "NA";
+}
+
+function aTexto(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === "number") return String(Number(v.toPrecision(10))).replace(".", ",");
+  return String(v);
+}
+
+/* ---------- lectura de archivos ---------- */
+function construirFila(c, mes) {
+  const t = v => (typeof v === "string" ? v.trim() : v);
+  const desemp = limpiar(c[20]);
+  const acum = Math.round(reglaDesempeno(c[22]) * 10000) / 10000;
+  const nulo = esNuloMeta(c[12]) || esNuloMeta(c[13]);
+  // IF ISNULL(Meta) OR ISNULL(Realizado) ... THEN "Sin dato" ELSE STR(valor) END
+  return {
+    "Mes": NOMBRE[mes], "Orden Mes": mes,
+    "Ítem": t(c[0]), "Tipo": t(c[1]), "Código del ítem": t(c[2]), "Perspectiva": t(c[3]),
+    "Oficina": t(c[4]), "Tipo Indicador": t(c[5]), "Gerencia": t(c[6]), "Sub Área": t(c[7]),
+    "Tendencia": t(c[10]), "Unidades de medida": t(c[11]),
+    "Meta": limpiar(c[12]), "Realizado": limpiar(c[13]), "Desvío": limpiar(c[14]),
+    "Meta acumulada": limpiar(c[16]), "Realizado acumulado": limpiar(c[18]), "Desvío acumulado": limpiar(c[19]),
+    "% desvío acumulado": limpiar(c[21]),
+    "Desempeño Acumulado": acum, "Desempeño": desemp,
+    "Desempeño Acumulado Sin dato": nulo ? "Sin dato" : aTexto(acum),
+    "Desempeño Sin dato": nulo ? "Sin dato" : aTexto(desemp),
+    "__nulo": nulo,
+  };
+}
+
+function completar(fila) {
+  // datos guardados con los nombres anteriores de columna
+  for (const [viejo, nuevo] of [["Desempeño acumulado", "Desempeño Acumulado"], ["desempeño acumulado sin dato", "Desempeño Acumulado Sin dato"]]) {
+    if (viejo in fila) { if (!(nuevo in fila)) fila[nuevo] = fila[viejo]; delete fila[viejo]; }
+  }
+  const ex = CATALOGO.get(String(fila["Código del ítem"] ?? "").trim());
+  fila["Nombre del ítem"] = (ex && ex["Nombre"]) || fila["Ítem"];
+  fila["Área"] = ex ? ex["Área"] : null;
+  if (ex) {
+    fila["Oficina"] = ex["Oficina"] || fila["Oficina"];
+    fila["Gerencia"] = ex["Gerencia"] || fila["Gerencia"];
+    fila["Sub Área"] = ex["Sub Área"] || fila["Sub Área"];
+  }
+  return fila;
+}
+
+/* ---------- faros: el color del relleno de las columnas "Faro" (P) y "Faro acumulado" (R) ---------- */
+const FARO_COLOR = { "D4353E": "Rojo", "F9CD17": "Amarillo", "458039": "Verde", "366FCC": "Azul", "DCDCDC": "Gris" };
+const FAROS_ORDEN = ["Rojo", "Amarillo", "Verde", "Azul", "Gris"];
+const COL_FARO = 15, COL_FARO_ACUM = 17;
+
+function colorCelda(hoja, r, c) {
+  const celda = hoja[XLSX.utils.encode_cell({ r, c })];
+  const st = celda && celda.s;
+  if (!st || st.patternType !== "solid" || !st.fgColor || !st.fgColor.rgb) return "";
+  const rgb = String(st.fgColor.rgb).slice(-6).toUpperCase();
+  return FARO_COLOR[rgb] || "";
+}
+
+function hojaAFilas(rows, mes, inicio, colorDe) {
+  const salida = [];
+  for (let i = inicio; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const c = Array.from({ length: 23 }, (_, j) => (r[j] === undefined ? null : r[j]));
+    if (c.every(v => v === null || (typeof v === "string" && !v.trim()))) continue;
+    const fila = completar(construirFila(c, mes));
+    fila["Faro"] = colorDe ? colorDe(i, COL_FARO) : "";
+    fila["Faro acumulado"] = colorDe ? colorDe(i, COL_FARO_ACUM) : "";
+    salida.push(fila);
+  }
+  return salida;
+}
+
+function leerCatalogo(rows) {
+  const h = (rows[0] || []).map(x => (typeof x === "string" ? x.trim() : x));
+  const iCod = h.indexOf("Código");
+  const idx = Object.fromEntries(CAT_COLS.map(c => [c, h.indexOf(c)]));
+  const nuevo = new Map();
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const cod = r[iCod];
+    if (cod === null || cod === undefined || !String(cod).trim()) continue;
+    const obj = {};
+    CAT_COLS.forEach(c => {
+      const v = idx[c] >= 0 ? r[idx[c]] : null;
+      obj[c] = typeof v === "string" ? (v.trim().replace(/\s+/g, " ") || null) : (v ?? null);
+    });
+    nuevo.set(String(cod).trim(), obj);
+  }
+  CATALOGO = nuevo;
+  return nuevo.size;
+}
+
+async function cargarArchivos(files) {
+  const lineas = [];
+  const nuevos = new Map();
+  let catalogoCambio = false;
+  let accionesNuevas = null;
+  for (const f of files) {
+    try {
+      const wb = XLSX.read(await f.arrayBuffer(), { type: "array", cellStyles: true });
+      const hoja = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(hoja, { header: 1, defval: null, raw: true });
+      const colorDe = (r, c) => colorCelda(hoja, r, c);
+      if (esArchivoAcciones(rows)) {
+        accionesNuevas = leerAcciones(rows);
+        lineas.push(`<div class="ok">✓ Acciones: ${fmtN.format(accionesNuevas.length)} registros (${f.name})</div>`);
+        continue;
+      }
+      const h0 = (rows[0] || []).map(x => (typeof x === "string" ? x.trim() : x));
+      if (h0[0] === "Código" && h0.includes("Responsables")) {
+        const n = leerCatalogo(rows);
+        catalogoCambio = true;
+        lineas.push(`<div class="ok">✓ Catálogo de indicadores: ${fmtN.format(n)} códigos (${f.name})</div>`);
+        continue;
+      }
+      const etiqueta = (rows[0] || [])[12];
+      const conMes = typeof etiqueta === "string" && /^[a-zA-Z]{3,4}\/\d{4}$/.test(etiqueta.trim());
+      const mes = conMes ? MESES[etiqueta.trim().split("/")[0].toLowerCase()] : mesDesdeNombre(f.name);
+      if (!mes) { lineas.push(`<div class="err">✗ ${f.name}: no se pudo identificar el mes.</div>`); continue; }
+      const filas = hojaAFilas(rows, mes, conMes ? 2 : 1, colorDe);
+      nuevos.set(mes, filas);
+      lineas.push(`<div class="ok">✓ ${NOMBRE[mes]}: ${fmtN.format(filas.length)} filas (${f.name})</div>`);
+    } catch (e) {
+      lineas.push(`<div class="err">✗ ${f.name}: no se pudo leer (${e.message || e}).</div>`);
+    }
+  }
+  if (nuevos.size || catalogoCambio) {
+    if (nuevos.size) {
+      ROWS = ROWS.filter(r => !nuevos.has(r["Orden Mes"])).concat([...nuevos.values()].flat());
+    }
+    ROWS.forEach(completar);
+    ROWS.sort((a, b) => a["Orden Mes"] - b["Orden Mes"]);
+    actualizar();
+    if (!DB) {
+      lineas.push(`<div class="err">Esta vista no está guardando: los datos se pierden al recargar.</div>`);
+    } else {
+      try {
+        if (catalogoCambio) await persistirCatalogo();
+        for (const [mes, filas] of nuevos) await persistirMes(mes, filas);
+        lineas.push(`<div class="ok">Guardado permanente: listo.</div>`);
+      } catch (e) {
+        lineas.push(`<div class="err">No se pudo guardar de forma permanente (${e.message || e.code || e}).</div>`);
+      }
+    }
+  }
+  if (accionesNuevas) {
+    ACCIONES = accionesNuevas;
+    actualizar();
+    if (DB) {
+      try { await persistirAcciones(); lineas.push(`<div class="ok">Acciones guardadas de forma permanente.</div>`); }
+      catch (e) { lineas.push(`<div class="err">No se pudieron guardar las acciones (${e.message || e.code || e}).</div>`); }
+    }
+  }
+  // solo se muestran errores y avisos; el detalle de cada archivo cargado no se lista
+  document.getElementById("log").innerHTML = lineas.filter(l => l.includes('class="err"')).join("");
+}
+
+/* ---------- almacenamiento permanente ---------- */
+let DB = null;
+const COL_DATOS = "datos";
+const VERSION_DATOS = 3;   // cambia si cambia el formato de las filas guardadas
+const VERSION_ACCIONES = 1; // cambia si cambia el formato de las acciones guardadas
+let ACCIONES = [];         // acciones cargadas (archivo de acciones)
+let ignorados = 0;
+const pad3 = n => String(n).padStart(3, "0");
+
+function trozos(lista, n) {
+  const out = [];
+  for (let i = 0; i < lista.length; i += n) out.push(lista.slice(i, i + n));
+  return out;
+}
+
+// escribe los bloques nuevos y borra los viejos con el mismo prefijo
+async function sincronizar(prefijo, bloques) {
+  const col = DB.collection(COL_DATOS);
+  const actual = await col.get();
+  const viejos = actual.docs.map(d => d.id).filter(id => id.startsWith(prefijo));
+  for (const b of bloques) await col.doc(b.id).set(b.body);
+  const nuevos = new Set(bloques.map(b => b.id));
+  for (const id of viejos) if (!nuevos.has(id)) await col.doc(id).delete();
+}
+
+async function persistirCatalogo() {
+  const entradas = [...CATALOGO.entries()].map(([codigo, obj]) => ({ codigo, ...obj }));
+  const bloques = trozos(entradas, 200).map((parte, i) => ({ id: `catalogo-${pad3(i + 1)}`, body: { v: VERSION_DATOS, filas: parte } }));
+  await sincronizar("catalogo-", bloques);
+}
+
+async function persistirMes(mes, filas) {
+  const prefijo = `mes-${pad3(mes)}-`;
+  const bloques = trozos(filas, 150).map((parte, i) => ({ id: `${prefijo}${pad3(i + 1)}`, body: { v: VERSION_DATOS, filas: parte } }));
+  await sincronizar(prefijo, bloques);
+}
+
+async function persistirAcciones() {
+  const bloques = trozos(ACCIONES, 60).map((parte, i) => ({ id: `acciones-${pad3(i + 1)}`, body: { v: VERSION_ACCIONES, filas: parte } }));
+  await sincronizar("acciones-", bloques);
+}
+
+async function borrarTodoDb() {
+  const col = DB.collection(COL_DATOS);
+  const actual = await col.get();
+  for (const d of actual.docs) await col.doc(d.id).delete();
+}
+
+async function cargarDesdeDb() {
+  const log = document.getElementById("log");
+  log.innerHTML = `<div class="ok">Cargando datos guardados…</div>`;
+  try {
+    const snap = await DB.collection(COL_DATOS).get();
+    const filas = [];
+    const cat = new Map();
+    const acc = [];
+    snap.docs.forEach(d => {
+      const body = d.data() || {};
+      if (d.id.startsWith("acciones-")) {
+        if (body.v === VERSION_ACCIONES) (body.filas || []).forEach(f => acc.push({ ...f }));
+        return;
+      }
+      if (body.v !== VERSION_DATOS) { ignorados++; return; }
+      if (d.id.startsWith("catalogo-")) {
+        (body.filas || []).forEach(e => { const { codigo, ...resto } = e; cat.set(codigo, resto); });
+      } else if (d.id.startsWith("mes-")) {
+        (body.filas || []).forEach(f => filas.push({ ...f }));   // copia: los datos llegan congelados
+      }
+    });
+    CATALOGO = cat;
+    ACCIONES = acc;
+    ROWS = filas;
+    ROWS.forEach(completar);
+    ROWS.sort((a, b) => a["Orden Mes"] - b["Orden Mes"]);
+    if (ignorados) {
+      log.innerHTML = `<div class="err">Hay datos guardados de una versión anterior. Sube otra vez el catálogo y los meses para actualizarlos.</div>`;
+    } else {
+      log.innerHTML = (filas.length || cat.size)
+        ? `<div class="ok">Datos guardados cargados: ${fmtN.format(filas.length)} filas y ${fmtN.format(cat.size)} fichas de catálogo.</div>`
+        : `<div class="err">No hay datos guardados todavía. Sube el catálogo y los meses.</div>`;
+    }
+    actualizar();
+  } catch (e) {
+    log.innerHTML = `<div class="err">No se pudieron cargar los datos guardados (${e.message || e.code || e}).</div>`;
+  }
+}
+
+/* ---------- filtros ---------- */
+function coincide(valorFila, activo) {
+  if (!activo) return true;
+  if (activo === VACIO) return valorFila === null || valorFila === undefined || valorFila === "";
+  return valorFila === activo;
+}
+function pasaNulo(nulo, modo) {
+  if (modo === "quitar") return !nulo;
+  if (modo === "solo") return nulo;
+  return true;
+}
+
+function llenar(id, col) {
+  const sel = document.getElementById(id);
+  const previo = sel.value;
+  const valores = [...new Set(ROWS.map(r => r[col]).filter(v => v !== null && v !== undefined && v !== ""))];
+  if (col === "Mes") {
+    const orden = new Map(ROWS.map(r => [r["Mes"], r["Orden Mes"]]));
+    valores.sort((a, b) => orden.get(a) - orden.get(b));
+  } else {
+    valores.sort((a, b) => String(a).localeCompare(String(b), "es"));
+  }
+  sel.innerHTML = "";
+  const o = document.createElement("option");
+  o.value = ""; o.textContent = "Todos"; sel.appendChild(o);
+  valores.forEach(v => {
+    const op = document.createElement("option");
+    op.value = v; op.textContent = v; sel.appendChild(op);
+  });
+  sel.value = valores.map(String).includes(previo) ? previo : "";
+}
+
+function renderGrupo(idCont, col, activo, setActivo) {
+  const conteo = new Map();
+  let vacios = 0;
+  ROWS.forEach(r => {
+    const v = r[col];
+    if (v === null || v === undefined || v === "") vacios++;
+    else conteo.set(v, (conteo.get(v) || 0) + 1);
+  });
+  if (activo && activo !== VACIO && !conteo.has(activo)) { setActivo(""); activo = ""; }
+  if (activo === VACIO && vacios === 0) { setActivo(""); activo = ""; }
+  const valores = [...conteo.keys()].sort((a, b) => String(a).localeCompare(String(b), "es"));
+  const opciones = [["", "Todos", ROWS.length], ...valores.map(v => [v, ETIQ[v] || String(v), conteo.get(v)])];
+  if (vacios) opciones.push([VACIO, "Sin clasificar", vacios]);
+  const cont = document.getElementById(idCont);
+  cont.innerHTML = "";
+  opciones.forEach(([valor, etiqueta, n]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tab" + (activo === valor ? " activa" : "");
+    b.textContent = etiqueta;
+    const span = document.createElement("span");
+    span.className = "n";
+    span.textContent = fmtN.format(n);
+    b.appendChild(span);
+    b.addEventListener("click", () => { setActivo(valor); renderTabs(); aplicar(); });
+    cont.appendChild(b);
+  });
+}
+
+function renderTabs() {
+  renderGrupo("tabsTipo", "Tipo", tipoActivo, v => { tipoActivo = v; });
+  renderGrupo("tabsInd", "Tipo Indicador", indActivo, v => { indActivo = v; });
+}
+
+function aplicar() {
+  const mes = document.getElementById("fMes").value;
+  const per = document.getElementById("fPersp").value;
+  const ofi = document.getElementById("fOfi").value;
+  const ger = document.getElementById("fGer").value;
+  const nulDes = document.getElementById("fNulDes").value;
+  const nulAcu = document.getElementById("fNulAcu").value;
+  const txt = document.getElementById("fTxt").value.trim().toLowerCase();
+  filtrado = ROWS.filter(r =>
+    coincide(r["Tipo"], tipoActivo) &&
+    coincide(r["Tipo Indicador"], indActivo) &&
+    pasaNulo(r.__nulo, nulDes) &&
+    pasaNulo(r.__nulo, nulAcu) &&
+    (!mes || r["Mes"] === mes) &&
+    (!per || r["Perspectiva"] === per) &&
+    (!ofi || r["Oficina"] === ofi) &&
+    (!ger || r["Gerencia"] === ger) &&
+    (!txt || String(r["Ítem"] ?? "").toLowerCase().includes(txt) || String(r["Código del ítem"] ?? "").toLowerCase().includes(txt))
+  );
+  pagina = 0;
+  renderBody();
+}
+
+/* ---------- tabla ---------- */
+function celda(col, v) {
+  const td = document.createElement("td");
+  if (col === "Ítem" || col === "Nombre del ítem") td.className = "item";
+  if (NUM_COLS.has(col)) td.classList.add("num");
+  if (v === null || v === undefined || v === "") { td.textContent = "–"; return td; }
+  if (typeof v === "number") {
+    td.textContent = DEC_COLS.has(col) ? fmtD.format(v) : fmtN.format(v);
+    td.classList.add("num");
+    if (col === "Desvío" || col === "Desvío acumulado") td.classList.add(v < 0 ? "neg" : "pos");
+  } else {
+    td.textContent = v;
+  }
+  return td;
+}
+
+function renderHead() {
+  resumenFaltantes();
+  const tr = document.getElementById("thead");
+  tr.innerHTML = "";
+  COLS.forEach(c => {
+    const th = document.createElement("th");
+    th.textContent = c + (orden.col === c ? (orden.asc ? " ▲" : " ▼") : "");
+    if (NUM_COLS.has(c)) th.classList.add("num");
+    th.addEventListener("click", () => {
+      if (orden.col === c) orden.asc = !orden.asc; else { orden.col = c; orden.asc = true; }
+      renderHead(); renderBody();
+    });
+    tr.appendChild(th);
+  });
+}
+
+function renderCards() {
+  const meses = new Set(ROWS.map(r => r["Mes"])).size;
+  const ofi = new Set(ROWS.map(r => r["Oficina"])).size;
+  const cod = new Set(ROWS.map(r => r["Código del ítem"])).size;
+  const conCat = ROWS.filter(r => CATALOGO.has(String(r["Código del ítem"] ?? "").trim())).length;
+  const items = [
+    ["Registros", fmtN.format(ROWS.length)],
+    ["Meses cargados", meses],
+    ["Códigos de ítem", fmtN.format(cod)],
+    ["Con ficha del catálogo", fmtN.format(conCat)],
+    ["Oficinas", ofi],
+  ];
+  document.getElementById("cards").innerHTML = items
+    .map(([l, v]) => `<div class="card"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join("");
+}
+
+function renderFlujo() {
+  const el = document.getElementById("flujo");
+  if (!el) return;
+  const meses = new Set(ROWS.map(r => r["Orden Mes"])).size;
+  const nulos = ROWS.filter(r => r["__nulo"]).length;
+  const cat = CATALOGO.size;
+  const salida = filtrado.length;
+  const pasos = [
+    [ROWS.length > 0, "Entrada", ROWS.length ? `${meses} ${meses === 1 ? "mes" : "meses"} · ${fmtN.format(ROWS.length)} registros` : "Sin archivos cargados"],
+    [ROWS.length > 0, "Limpieza", ROWS.length ? `${fmtN.format(nulos)} registros con Sin dato` : "Pendiente"],
+    [cat > 0, "Enriquecimiento", cat ? `${fmtN.format(cat)} fichas de catálogo` : "Catálogo pendiente"],
+    [salida > 0, "Salida", salida ? `${fmtN.format(salida)} filas en la matriz` : "Sin filas para mostrar"],
+  ];
+  el.innerHTML = pasos.map(([hecho, titulo, detalle], i) =>
+    `<div class="paso${hecho ? " hecho" : ""}"><span class="num">${hecho ? "✓" : i + 1}</span><div><b>${esc(titulo)}</b><small>${esc(detalle)}</small></div></div>`).join("");
+  renderLienzo();
+}
+
+function renderLienzo() {
+  const svg = document.getElementById("lienzo");
+  if (!svg) return;
+  const porMes = new Map();
+  ROWS.forEach(r => porMes.set(r["Orden Mes"], (porMes.get(r["Orden Mes"]) || 0) + 1));
+  const origenes = [...porMes.keys()].sort((a, b) => a - b).map(m => ({
+    titulo: NOMBRE[m], detalle: `${fmtN.format(porMes.get(m))} filas`, color: "#2d6fb2", pendiente: false }));
+  if (!porMes.size) origenes.push({ titulo: "Meses", detalle: "Pendiente", color: "#2d6fb2", pendiente: true });
+  origenes.push({ titulo: "Catálogo", detalle: CATALOGO.size ? `${fmtN.format(CATALOGO.size)} fichas` : "Pendiente",
+    color: "#d9a521", pendiente: CATALOGO.size === 0 });
+  origenes.push({ titulo: "Acciones", detalle: ACCIONES.length ? `${fmtN.format(ACCIONES.length)} registros` : "Pendiente",
+    color: "#e8782e", pendiente: ACCIONES.length === 0 });
+  const nulos = ROWS.filter(r => r["__nulo"]).length;
+  const etapas = [
+    { x: 410, titulo: "Limpieza", detalle: ROWS.length ? `${fmtN.format(nulos)} con Sin dato` : "Pendiente", color: "#c2577a", pendiente: !ROWS.length },
+    { x: 620, titulo: "Consolidación", detalle: ROWS.length ? `${fmtN.format(ROWS.length)} registros` : "Pendiente", color: "#5b8a2e", pendiente: !ROWS.length },
+    { x: 830, titulo: "Matriz", detalle: filtrado.length ? `${fmtN.format(filtrado.length)} filas visibles` : "Sin filas", color: "#5f6b7a", pendiente: !filtrado.length },
+  ];
+  const cajaY = 84, cajaH = 68, cajaW = 160, centroY = cajaY + cajaH / 2;
+  let trazos = "", nodos = "";
+  origenes.forEach((o, i) => {
+    const col = i < 6 ? 0 : 1, fila = i % 6;
+    const x = col ? 250 : 30, y = 14 + fila * 36, w = 190, h = 28;
+    const x2 = 410, y2 = centroY;
+    const cx1 = x + w + 70;
+    trazos += `<path d="M${x + w} ${y + h / 2} C${cx1} ${y + h / 2}, ${x2 - 70} ${y2}, ${x2} ${y2}" class="trazo"/>`;
+    nodos += caja(x, y, w, h, o.titulo, o.detalle, o.color, o.pendiente, false);
+  });
+  etapas.forEach((e, i) => {
+    nodos += caja(e.x, cajaY, cajaW, cajaH, e.titulo, e.detalle, e.color, e.pendiente, true);
+    if (i > 0) trazos += `<path d="M${etapas[i - 1].x + cajaW} ${centroY} L${e.x} ${centroY}" class="trazo fuerte"/>`;
+  });
+  svg.innerHTML = `<defs><marker id="flecha" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#aab4c3"/></marker></defs>` +
+    `<style>.trazo{fill:none;stroke:#c3cad5;stroke-width:1.6;marker-end:url(#flecha)}.trazo.fuerte{stroke:#aab4c3;stroke-width:2}</style>` +
+    trazos + nodos;
+}
+
+function caja(x, y, w, h, titulo, detalle, color, pendiente, grande) {
+  const ty = grande ? y + 28 : y + 12, dy = grande ? y + 50 : y + 25;
+  return `<g class="nodo${pendiente ? " pendiente" : ""}">` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#dde3eb" stroke-width="1.2"${pendiente ? ' stroke-dasharray="4 3"' : ""}/>` +
+    `<rect x="${x}" y="${y + 4}" width="5" height="${h - 8}" rx="2.5" fill="${color}" opacity="${pendiente ? .35 : 1}"/>` +
+    `<text x="${x + 16}" y="${ty}" font-size="${grande ? 14 : 12.5}" font-weight="600" fill="#1b2633">${esc(titulo)}</text>` +
+    `<text x="${x + 16}" y="${dy}" font-size="${grande ? 12.5 : 11.5}" fill="${pendiente ? "#8a94a3" : "#5f6b7a"}">${esc(detalle)}</text>` +
+    `</g>`;
+}
+
+function renderBody() {
+  renderFlujo();
+  let datos = filtrado;
+  if (orden.col) {
+    const col = orden.col;
+    const f = orden.asc ? 1 : -1;
+    datos = datos.slice().sort((a, b) => {
+      const x = a[col], y = b[col];
+      if (x === null || x === undefined || x === "") return 1;
+      if (y === null || y === undefined || y === "") return -1;
+      if (typeof x === "number" && typeof y === "number") return (x - y) * f;
+      return String(x).localeCompare(String(y), "es") * f;
+    });
+  }
+  const total = datos.length;
+  const paginas = Math.max(1, Math.ceil(total / PAGE));
+  if (pagina >= paginas) pagina = paginas - 1;
+  const ini = pagina * PAGE;
+  const cuerpo = document.getElementById("tbody");
+  cuerpo.innerHTML = "";
+  if (total === 0) {
+    const mensaje = ROWS.length ? "Sin resultados con los filtros actuales." : "Aún no hay datos. Carga los archivos arriba.";
+    cuerpo.innerHTML = `<tr><td class="vacio" colspan="${COLS.length}">${mensaje}</td></tr>`;
+  } else {
+    const frag = document.createDocumentFragment();
+    datos.slice(ini, ini + PAGE).forEach(r => {
+      const tr = document.createElement("tr");
+      COLS.forEach(c => tr.appendChild(celda(c, r[c])));
+      frag.appendChild(tr);
+    });
+    cuerpo.appendChild(frag);
+  }
+  document.getElementById("meta").textContent =
+    `Mostrando ${total ? ini + 1 : 0}–${Math.min(ini + PAGE, total)} de ${fmtN.format(total)} registros filtrados`;
+  document.getElementById("pagInfo").textContent = `Página ${pagina + 1} de ${paginas}`;
+  document.getElementById("prev").disabled = pagina === 0;
+  document.getElementById("next").disabled = pagina >= paginas - 1;
+}
+
+function actualizar() {
+  renderFlujo();
+  const meses = [...new Map(ROWS.map(r => [r["Orden Mes"], r["Mes"]])).entries()]
+    .sort((a, b) => a[0] - b[0]).map(e => e[1]);
+  const cargados = new Set(ROWS.map(r => r["Orden Mes"]));
+  let chips = `<span class="chip ${CATALOGO.size ? "ok" : "no"}">Catálogo ${CATALOGO.size ? "✓ " + fmtN.format(CATALOGO.size) + " fichas" : "pendiente"}</span>`;
+  for (let m = 1; m <= 12; m++) if (cargados.has(m)) chips += `<span class="chip ok">${NOMBRE[m].slice(0, 3)} ✓</span>`;
+  if (!cargados.size) chips += `<span class="chip no">Sin meses cargados</span>`;
+  document.getElementById("chips").innerHTML = chips;
+  document.getElementById("subtitulo").textContent = ROWS.length
+    ? `Meses cargados: ${meses.join(", ")} · ${fmtN.format(ROWS.length)} registros · ${fmtN.format(CATALOGO.size)} fichas de catálogo`
+    : "Sin datos cargados";
+  renderTabs();
+  llenarAreas();
+  llenar("fMes", "Mes");
+  llenar("fPersp", "Perspectiva");
+  llenar("fOfi", "Oficina");
+  llenar("fGer", "Gerencia");
+  renderCards();
+  aplicar();
+  renderFaros();
+  renderAccesoAcciones();
+  llenarAccionesArea();
+  if (!document.getElementById("vistaAcciones").hidden) renderAcciones();
+}
+
+/* ---------- faros: resumen, vista por meses y Excel ---------- */
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function filasRojas() {
+  return ROWS.filter(r => r["Faro"] === "Rojo" || r["Faro acumulado"] === "Rojo");
+}
+
+function mesesCargados() {
+  return [...new Set(ROWS.map(r => r["Orden Mes"]))].sort((a, b) => a - b);
+}
+
+let faroMesSel = null;   // mes abierto en la vista de faros (null = ninguno)
+let faroModo = "cualquiera";  // filtro de la vista de faros
+const MODOS_FARO = [
+  ["cualquiera", "Cualquier rojo"],
+  ["mensual", "Faro mensual en rojo"],
+  ["acumulado", "Faro acumulado en rojo"],
+  ["ambos", "Ambos en rojo"],
+];
+
+function pasaFaro(r) {
+  const mensual = r["Faro"] === "Rojo", acumulado = r["Faro acumulado"] === "Rojo";
+  if (faroModo === "mensual") return mensual;
+  if (faroModo === "acumulado") return acumulado;
+  if (faroModo === "ambos") return mensual && acumulado;
+  return mensual || acumulado;
+}
+
+function renderFiltroFaro() {
+  const cont = document.getElementById("filtroFaro");
+  cont.innerHTML = MODOS_FARO.map(([v, t]) =>
+    `<button type="button" data-modo="${v}" aria-pressed="${faroModo === v}">${esc(t)}</button>`).join("");
+  cont.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    faroModo = b.dataset.modo;
+    renderVistaFaros();
+  }));
+}
+
+function renderFaros() {
+  const meses = mesesCargados();
+  const rojas = filasRojas().length;
+  document.getElementById("btnFarosRojos").disabled = !meses.length;
+  document.getElementById("farosResumenTexto").textContent = meses.length
+    ? `${fmtN.format(rojas)} indicadores con faro rojo en ${meses.length} mes(es). Revisa el detalle en su propia vista.`
+    : "Sin meses cargados";
+  if (!document.getElementById("vistaFaros").hidden) renderVistaFaros();
+}
+
+function conteoRojos(orden) {
+  const f = ROWS.filter(r => r["Orden Mes"] === orden);
+  return {
+    mensual: f.filter(r => r["Faro"] === "Rojo").length,
+    acumulado: f.filter(r => r["Faro acumulado"] === "Rojo").length,
+    total: f.filter(pasaFaro).length,
+  };
+}
+
+function badgeRojo(valor) {
+  return valor === "Rojo" ? `<span class="faro Rojo">Rojo</span>` : `<span class="faro-vacio">—</span>`;
+}
+
+function valorTexto(v, fmt) {
+  if (v === null || v === undefined || v === "") return "—";
+  return typeof v === "number" ? fmt.format(v) : esc(v);
+}
+
+function renderVistaFaros() {
+  const meses = mesesCargados();
+  const total = ROWS.filter(pasaFaro).length;
+  renderFiltroFaro();
+  document.getElementById("farosMeta").textContent =
+    `${fmtN.format(total)} indicadores con faro rojo en ${meses.length} mes(es). Haz clic en un mes para ver su detalle.`;
+
+  const grid = document.getElementById("farosMeses");
+  if (!meses.length) {
+    grid.innerHTML = `<p>No hay meses cargados.</p>`;
+    document.getElementById("farosDetalle").innerHTML = "";
+    return;
+  }
+  grid.innerHTML = meses.map(m => {
+    const c = conteoRojos(m);
+    const abierto = faroMesSel === m;
+    return `<button class="mes-card" type="button" data-mes="${m}" aria-expanded="${abierto}">
+        <div class="nombre">${esc(NOMBRE[m])}</div>
+        <div class="numero">${fmtN.format(c.total)}</div>
+        <div class="detalle-txt">Rojo mensual: ${fmtN.format(c.mensual)} · Acumulado: ${fmtN.format(c.acumulado)}</div>
+        <div class="ver">${abierto ? "Ocultar detalle ▲" : "Ver detalle ▼"}</div>
+      </button>`;
+  }).join("");
+  grid.querySelectorAll(".mes-card").forEach(btn => btn.addEventListener("click", () => {
+    const m = Number(btn.dataset.mes);
+    faroMesSel = faroMesSel === m ? null : m;
+    renderVistaFaros();
+  }));
+  renderDetalleMes();
+}
+
+function renderDetalleMes() {
+  const cont = document.getElementById("farosDetalle");
+  if (faroMesSel === null) { cont.innerHTML = ""; return; }
+  const rojas = ROWS.filter(r => r["Orden Mes"] === faroMesSel && pasaFaro(r));
+  const c = conteoRojos(faroMesSel);
+  const filas = rojas.map(r => `<tr>
+      <td>${esc(r["Código del ítem"])}</td>
+      <td>${esc(r["Nombre del ítem"] || r["Ítem"])}</td>
+      <td>${esc(r["Oficina"] || "")}</td>
+      <td>${esc(r["Gerencia"] || "")}</td>
+      <td>${esc(r["Área"] || "")}</td>
+      <td>${badgeRojo(r["Faro"])}</td>
+      <td>${badgeRojo(r["Faro acumulado"])}</td>
+      <td>${valorTexto(r["Meta"], fmtN)}</td>
+      <td>${valorTexto(r["Realizado"], fmtN)}</td>
+      <td>${valorTexto(r["Desempeño Acumulado"], fmtD)}</td>
+    </tr>`).join("");
+  cont.innerHTML = `<div class="detalle-mes">
+      <div class="cab">
+        <h3>${esc(NOMBRE[faroMesSel])} · ${fmtN.format(c.total)} indicadores con faro rojo</h3>
+        <button class="btn" id="btnCerrarDetalle" type="button">Cerrar detalle</button>
+      </div>
+      <div class="tabla-wrap"><table>
+        <thead><tr><th>Código</th><th>Indicador</th><th>Oficina</th><th>Gerencia</th><th>Área</th><th>Faro mensual</th><th>Faro acumulado</th><th>Meta</th><th>Realizado</th><th>Desempeño Acumulado</th></tr></thead>
+        <tbody>${filas || `<tr><td colspan="10">Ningún indicador cumple este filtro en este mes.</td></tr>`}</tbody>
+      </table></div>
+    </div>`;
+  document.getElementById("btnCerrarDetalle").addEventListener("click", () => { faroMesSel = null; renderVistaFaros(); });
+}
+
+function celdaFaro(color, campo) {
+  return color === "Rojo" ? badgeRojo(color) : "—";
+}
+
+function mostrarVista(v) {
+  document.querySelector("main").hidden = v !== "matriz";
+  document.getElementById("vistaFaros").hidden = v !== "faros";
+  document.getElementById("vistaAcciones").hidden = v !== "acciones";
+  document.getElementById("vistaFaltantes").hidden = v !== "faltantes";
+  if (v === "faros") { faroMesSel = null; renderVistaFaros(); }
+  if (v === "acciones") renderAcciones();
+  if (v === "faltantes") renderFaltantes();
+  window.scrollTo(0, 0);
+}
+
+function mostrarVistaFaros(ver) { mostrarVista(ver ? "faros" : "matriz"); }
+
+async function exportarFaros() {
+  const msg = document.getElementById("farosMsg");
+  const rojas = ROWS.filter(r => pasaFaro(r) && (faroMesSel === null || r["Orden Mes"] === faroMesSel));
+  if (!rojas.length) { msg.textContent = "No hay indicadores con ese filtro para exportar."; return; }
+  const cab = ["Mes","Orden Mes","Código del ítem","Ítem","Oficina","Gerencia","Área","Faro","Faro acumulado","Meta","Realizado","Desempeño Acumulado"];
+  const datos = rojas.map(r => [r["Mes"], r["Orden Mes"], r["Código del ítem"], r["Nombre del ítem"] || r["Ítem"],
+    r["Oficina"], r["Gerencia"], r["Área"] || "", r["Faro"] === "Rojo" ? "Rojo" : "", r["Faro acumulado"] === "Rojo" ? "Rojo" : "",
+    r["Meta"], r["Realizado"], r["Desempeño Acumulado"]]);
+  const hoja = XLSX.utils.aoa_to_sheet([cab, ...datos]);
+  hoja["!cols"] = cab.map((c, i) => ({ wch: i === 3 ? 45 : 16 }));
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro, hoja, "Faros rojos");
+  const bytes = XLSX.write(libro, { bookType: "xlsx", type: "array" });
+  const mes = faroMesSel === null ? "Todos los meses" : NOMBRE[faroMesSel];
+  try {
+    const res = await guardarArchivo({ filename: `FarosRojos_${mes}.xlsx`, data: bytes });
+    msg.textContent = `Descarga enviada (${res && res.status === "delivered" ? "entregada" : "guardada"}): FarosRojos_${mes}.xlsx · ${fmtN.format(rojas.length)} indicadores.`;
+  } catch (e) {
+    msg.textContent = mensajeExportError(e);
+  }
+}
+
+/* ---------- copiar y exportar ---------- */
+function filasComoMatriz(filas) {
+  return filas.map(r => COLS.map(c => r[c]));
+}
+
+function celdaTexto(v) {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number") return String(Number(v.toPrecision(10))).replace(".", ",");
+  return String(v).replace(/[\t\r\n]+/g, " ");
+}
+
+async function copiarFiltrado() {
+  const msg = document.getElementById("copiaMsg");
+  if (!filtrado.length) { msg.textContent = "No hay filas para copiar."; return; }
+  const texto = [COLS.join("\t")]
+    .concat(filasComoMatriz(filtrado).map(f => f.map(celdaTexto).join("\t")))
+    .join("\n");
+  try {
+    await navigator.clipboard.writeText(texto);
+    msg.textContent = `Copiadas ${fmtN.format(filtrado.length)} filas. Pégalas en Excel con Ctrl+V.`;
+  } catch (e) {
+    msg.textContent = "Este navegador no permitió copiar. Selecciona la tabla y copia manualmente.";
+  }
+}
+
+const ERRORES_DESCARGA = {
+  declined: "Cancelaste la descarga en el visor.",
+  rate_limited: "Ya hay una confirmación de descarga abierta. Acéptala o ciérrala y vuelve a intentar.",
+  too_large: "El archivo es demasiado grande para este visor. Filtra menos filas.",
+  rejected_extension: "Este visor no acepta archivos .xlsx.",
+  extension_not_enabled: "Este visor no permite descargar archivos .xlsx.",
+  bad_request: "No se pudo preparar el archivo para descargar.",
+  unavailable: "Este visor no permite descargas en este momento.",
+  not_granted: "El visor no concedió el permiso de descarga para esta página.",
+  capability_disabled: "La descarga está desactivada en este visor.",
+  capability_removed: "La descarga ya no está disponible en este visor.",
+};
+function mensajeExportError(e) {
+  const code = e && e.code;
+  if (code && ERRORES_DESCARGA[code]) return ERRORES_DESCARGA[code];
+  return `No se pudo descargar el archivo (${code || (e && e.message) || "error desconocido"}).`;
+}
+
+function rangoMeses(filas) {
+  const ordenes = [...new Set(filas.map(r => r["Orden Mes"]))].filter(Boolean);
+  if (!ordenes.length) return "Sin datos";
+  const primero = NOMBRE[Math.min(...ordenes)], ultimo = NOMBRE[Math.max(...ordenes)];
+  return primero === ultimo ? primero : `${primero} - ${ultimo}`;
+}
+
+async function exportarExcel() {
+  const msg = document.getElementById("copiaMsg");
+  if (!filtrado.length) { msg.textContent = "No hay filas para exportar."; return; }
+  const hoja = XLSX.utils.aoa_to_sheet([COLS, ...filasComoMatriz(filtrado)]);
+  hoja["!cols"] = COLS.map((c, i) => ({ wch: (i === 2 || i === 3) ? 45 : 16 }));
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro, hoja, "Matriz filtrada");
+  const datos = XLSX.write(libro, { bookType: "xlsx", type: "array" });
+  try {
+    // Nombre: rango de meses; con BSC/KPI seleccionado se añade "_conAreas"
+    const nombre = rangoMeses(filtrado) + (indActivo ? "_conAreas" : "");
+    const res = await guardarArchivo({ filename: `${nombre}.xlsx`, data: datos });
+    msg.textContent = `Descarga enviada (${res && res.status === "delivered" ? "entregada" : "guardada"}): ${nombre}.xlsx · ${fmtN.format(filtrado.length)} filas.`;
+  } catch (e) {
+    msg.textContent = mensajeExportError(e);
+  }
+}
+
+async function exportarInforme() {
+  const msg = document.getElementById("copiaMsg");
+  if (!ROWS.length) { msg.textContent = "No hay datos cargados."; return; }
+  if (!filtrado.length) { msg.textContent = "No hay filas en la matriz con los filtros actuales."; return; }
+  const libro = XLSX.utils.book_new();
+
+  // 1) Matriz: lo que está filtrado en la tabla
+  const hojaMatriz = XLSX.utils.aoa_to_sheet([COLS, ...filasComoMatriz(filtrado)]);
+  hojaMatriz["!cols"] = colsAncho();
+  XLSX.utils.book_append_sheet(libro, hojaMatriz, "Matriz");
+
+  // 2) Faros rojos mensuales (Faro = Rojo) en todos los meses cargados
+  const cab2 = ["Mes","Orden Mes","Código del ítem","Ítem","Oficina","Gerencia","Área","Faro","Faro acumulado","Meta","Realizado","Desempeño","Desempeño Acumulado"];
+  const rojosMensual = ROWS.filter(r => r["Faro"] === "Rojo");
+  const hojaFaros = XLSX.utils.aoa_to_sheet([cab2, ...rojosMensual.map(r => [
+    r["Mes"], r["Orden Mes"], r["Código del ítem"], r["Nombre del ítem"] || r["Ítem"], r["Oficina"], r["Gerencia"],
+    r["Área"] || "", "Rojo", r["Faro acumulado"] === "Rojo" ? "Rojo" : "", r["Meta"], r["Realizado"],
+    r["Desempeño"], r["Desempeño Acumulado"]])]);
+  hojaFaros["!cols"] = cab2.map((c, i) => ({ wch: i === 3 ? 45 : 16 }));
+  XLSX.utils.book_append_sheet(libro, hojaFaros, "Faros rojos mensual");
+
+  // 3) Acciones: una fila por indicador y por mes, con filtros
+  const grupos = gruposAcciones();
+  const { hoja: hojaAcc, estilos: estilosAcc } = construirHojaAcciones(grupos);
+  XLSX.utils.book_append_sheet(libro, hojaAcc, "Acciones");
+  const indiceAcc = libro.SheetNames.indexOf("Acciones") + 1;
+
+  const bytes = await estilizarHojaAcciones(XLSX.write(libro, { bookType: "xlsx", type: "array" }), indiceAcc, estilosAcc);
+  const nombre = `Informe_general_${rangoMeses(ROWS)}.xlsx`;
+  try {
+    const res = await guardarArchivo({ filename: nombre, data: bytes });
+    msg.textContent = `Descarga enviada (${res && res.status === "delivered" ? "entregada" : "guardada"}): ${nombre} · ${fmtN.format(filtrado.length)} filas en Matriz, ${fmtN.format(rojosMensual.length)} en Faros rojos, ${fmtN.format(grupos.length)} indicadores en Acciones.`;
+  } catch (e) {
+    msg.textContent = mensajeExportError(e);
+  }
+}
+
+/* ---------- exportar por área (todos los meses) ---------- */
+const AREA_TODAS = "__todas__";
+
+function llenarAreas() {
+  const sel = document.getElementById("fAreaExp");
+  const previo = sel.value;
+  const valores = [...new Set(ROWS.map(r => r["Área"] || ""))]
+    .sort((a, b) => a.localeCompare(b, "es"));
+  sel.innerHTML = "";
+  const opt = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.appendChild(o); };
+  opt(AREA_TODAS, "Todas las áreas (una hoja por área)");
+  valores.forEach(v => opt(v, v === "" ? "Sin área" : v));
+  sel.value = [...sel.options].some(o => o.value === previo) ? previo : AREA_TODAS;
+}
+
+function colsAncho() {
+  return COLS.map((c, i) => ({ wch: (i === 2 || i === 3) ? 45 : 16 }));
+}
+
+function nombreHoja(texto, usados) {
+  const base = String(texto).replace(/[\[\]:*?\/\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 31) || "Hoja";
+  let nombre = base, k = 2;
+  while (usados.has(nombre)) {
+    const suf = ` (${k++})`;
+    nombre = base.slice(0, 31 - suf.length) + suf;
+  }
+  usados.add(nombre);
+  return nombre;
+}
+
+function slugArea(texto) {
+  return String(texto || "sin_area").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "sin_area";
+}
+
+async function exportarPorArea() {
+  const msg = document.getElementById("copiaMsg");
+  if (!ROWS.length) { msg.textContent = "No hay datos cargados."; return; }
+  const sel = document.getElementById("fAreaExp").value;
+  const libro = XLSX.utils.book_new();
+  const usados = new Set();
+  let total = 0, etiqueta;
+  if (sel === AREA_TODAS) {
+    const areas = [...new Set(ROWS.map(r => r["Área"] || ""))].sort((a, b) => a.localeCompare(b, "es"));
+    for (const a of areas) {
+      const filas = ROWS.filter(r => (r["Área"] || "") === a);
+      total += filas.length;
+      const hoja = XLSX.utils.aoa_to_sheet([COLS, ...filasComoMatriz(filas)]);
+      hoja["!cols"] = colsAncho();
+      XLSX.utils.book_append_sheet(libro, hoja, nombreHoja(a === "" ? "Sin área" : a, usados));
+    }
+    etiqueta = "todas_las_areas";
+  } else {
+    const filas = ROWS.filter(r => (r["Área"] || "") === sel);
+    total = filas.length;
+    const hoja = XLSX.utils.aoa_to_sheet([COLS, ...filasComoMatriz(filas)]);
+    hoja["!cols"] = colsAncho();
+    XLSX.utils.book_append_sheet(libro, hoja, nombreHoja(sel === "" ? "Sin área" : sel, usados));
+    etiqueta = slugArea(sel);
+  }
+  const datos = XLSX.write(libro, { bookType: "xlsx", type: "array" });
+  const fecha = new Date().toISOString().slice(0, 10);
+  try {
+    const res = await guardarArchivo({ filename: `Matriz_por_area_${etiqueta}_${fecha}.xlsx`, data: datos });
+    msg.textContent = `Descarga enviada (${res && res.status === "delivered" ? "entregada" : "guardada"}): ${fmtN.format(total)} filas (todos los meses).`;
+  } catch (e) {
+    msg.textContent = mensajeExportError(e);
+  }
+}
+
+/* ---------- acciones: avance de cada indicador por mes ---------- */
+const ESTADOS_ACC = [["todas","Todas"],["requiere","Requieren acción"],["pendiente","Pendientes"],["desfasado","Desfasadas"],["completado","Completadas"]];
+let accEstado = "todas", accArea = "", accTxt = "";
+
+function txt(v) { return String(v ?? "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim(); }
+function claveTxt(v) { return txt(v).toLowerCase(); }
+
+function esArchivoAcciones(rows) {
+  const h = (rows[0] || []).map(x => (typeof x === "string" ? x.trim() : x));
+  return h.includes("Status") && h.includes("Acciones") && h.includes("Período");
+}
+
+function leerAcciones(rows) {
+  const h = (rows[0] || []).map(x => (typeof x === "string" ? x.trim() : x));
+  const col = n => h.indexOf(n);
+  const salida = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const get = n => (col(n) >= 0 ? txt(r[col(n)]) : "");
+    const item = get("Ítem");
+    if (!item) continue;
+    const [mesTxt, anioTxt] = get("Período").toLowerCase().split("/");
+    salida.push({
+      estado: get("Status"), item, clave: claveTxt(item), area: get("Área"),
+      responsables: get("Responsables"), periodo: get("Período"),
+      mes: MESES[mesTxt] || null, anio: anioTxt || "",
+      meta: get("Meta"), realizado: get("Realizado"), desvio: get("Desvío"),
+      faro: get("Faro"), faroAcum: get("Faro acumulado"),
+      hechos: get("Hechos"), puntos: get("Puntos problemáticos"), accion: get("Acciones"),
+    });
+  }
+  return salida;
+}
+
+function periodosAcciones() {
+  const m = new Map();
+  ACCIONES.forEach(a => { if (a.mes) m.set(a.mes, a.anio); });
+  return [...m.entries()].sort((a, b) => a[0] - b[0]);
+}
+
+function rangoPeriodos() {
+  const p = periodosAcciones();
+  if (!p.length) return "Sin periodo";
+  return p.length === 1 ? NOMBRE[p[0][0]] : `${NOMBRE[p[0][0]]} - ${NOMBRE[p[p.length - 1][0]]}`;
+}
+
+// nombre del ítem -> códigos de la matriz (para mostrarlos junto al indicador)
+function codigosPorItem() {
+  const mapa = new Map();
+  const add = (k, cod) => { if (!k || !cod) return; if (!mapa.has(k)) mapa.set(k, new Set()); mapa.get(k).add(cod); };
+  ROWS.forEach(r => { add(claveTxt(r["Ítem"]), r["Código del ítem"]); add(claveTxt(r["Nombre del ítem"]), r["Código del ítem"]); });
+  return mapa;
+}
+
+function gruposAcciones() {
+  const cods = codigosPorItem();
+  const grupos = new Map();
+  ACCIONES.forEach(a => {
+    if (!grupos.has(a.clave)) grupos.set(a.clave, { nombre: a.item, area: a.area, codigos: [], filas: [] });
+    grupos.get(a.clave).filas.push(a);
+  });
+  const ultimo = ACCIONES.reduce((mx, a) => Math.max(mx, a.mes || 0), 0) || null;
+  return [...grupos.entries()].map(([clave, g]) => {
+    g.codigos = [...(cods.get(clave) || [])].sort();
+    g.ultimoMes = ultimo;
+    // "requiere acción": en el último mes cargado hay algo que no está completado
+    g.requiere = g.filas.some(f => f.mes === ultimo && f.estado !== "Completado");
+    g.tienePend = g.filas.some(f => f.estado === "Pendiente");
+    g.tieneDesf = g.filas.some(f => f.estado === "Desfasado");
+    g.tieneComp = g.filas.some(f => f.estado === "Completado");
+    return g;
+  }).sort((a, b) => (b.requiere - a.requiere) || a.nombre.localeCompare(b.nombre, "es"));
+}
+
+function pasaAccion(g) {
+  if (accArea && g.area !== accArea) return false;
+  if (accTxt && !(g.nombre + " " + g.codigos.join(" ")).toLowerCase().includes(accTxt)) return false;
+  if (accEstado === "requiere") return g.requiere;
+  if (accEstado === "pendiente") return g.tienePend;
+  if (accEstado === "desfasado") return g.tieneDesf;
+  if (accEstado === "completado") return g.tieneComp;
+  return true;
+}
+
+function claseEst(e) { return ["Pendiente","Desfasado","Completado"].includes(e) ? e : "otro"; }
+
+function renderAccesoAcciones() {
+  const grupos = gruposAcciones();
+  const req = grupos.filter(g => g.requiere).length;
+  const periodos = periodosAcciones();
+  const texto = grupos.length
+    ? `${fmtN.format(grupos.length)} indicadores con acciones · ${fmtN.format(req)} requieren acción (${rangoPeriodos()})`
+    : "Sube el archivo de acciones para verlas aquí.";
+  document.getElementById("accResumenTexto").textContent = texto;
+  document.getElementById("btnAcciones").disabled = !periodos.length;
+}
+
+function llenarAccionesArea() {
+  const sel = document.getElementById("accArea");
+  const areas = [...new Set(ACCIONES.map(a => a.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  sel.innerHTML = `<option value="">Todas las áreas</option>` + areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+  sel.value = areas.includes(accArea) ? accArea : "";
+  accArea = sel.value;
+}
+
+function celdaPeriodo(g, m) {
+  const filas = g.filas.filter(f => f.mes === m);
+  if (!filas.length) return `<div class="acc-celda"><span class="acc-vacio">Sin acción</span></div>`;
+  return `<div class="acc-celda">${filas.map(f => `
+      <div class="acc-c">
+        <span class="est ${claseEst(f.estado)}">${esc(f.estado || "Sin estado")}</span>
+        <span class="acc-txt" title="${esc(f.accion)}">${esc(f.accion || "Sin texto de acción")}</span>
+      </div>`).join("")}</div>`;
+}
+
+function detalleAccion(g, periodos) {
+  const bloques = periodos.map(([m, anio]) => {
+    const filas = g.filas.filter(f => f.mes === m);
+    if (!filas.length) return "";
+    return `<div><b>${esc(NOMBRE[m])} ${esc(anio)}</b>${filas.map(f => `
+        <div>${f.responsables ? esc(f.responsables) + "<br>" : ""}Meta ${esc(f.meta || "—")} · Realizado ${esc(f.realizado || "—")} · Desvío ${esc(f.desvio || "—")}${f.hechos ? `<br><b>Hechos:</b> ${esc(f.hechos)}` : ""}${f.puntos ? `<br><b>Puntos:</b> ${esc(f.puntos)}` : ""}${f.accion ? `<br><b>Acción:</b> ${esc(f.accion)}` : ""}</div>`).join("")}</div>`;
+  }).join("");
+  return `<details class="acc-detalle"><summary>Ver detalle</summary><div class="bloque">${bloques}</div></details>`;
+}
+
+function filaAccion(g, periodos, estiloCols) {
+  const pend = g.requiere ? g.filas.find(f => f.mes === g.ultimoMes && f.estado !== "Completado") : null;
+  const codigos = g.codigos.map(c => `<span class="cod">${esc(c)}</span>`).join("");
+  const area = g.area ? `<span>${esc(g.area)}</span>` : "";
+  return `<div class="acc-row ${g.requiere ? "req" : ""}" style="${estiloCols}">
+      <div><div class="acc-nombre">${esc(g.nombre)}</div><div class="acc-sub">${codigos}${area}</div></div>
+      ${periodos.map(([m]) => `<div>${celdaPeriodo(g, m)}</div>`).join("")}
+      <div class="acc-estado">
+        <span class="acc-badge ${g.requiere ? "rojo" : "verde"}">${g.requiere ? "Requiere acción" : "Al día"}</span>
+        ${pend ? `<span class="acc-alerta">${esc(NOMBRE[g.ultimoMes])}: ${esc(pend.estado)}</span>` : ""}
+      </div>
+      ${detalleAccion(g, periodos)}
+    </div>`;
+}
+
+function tablaAcciones(lista, periodos) {
+  const estiloCols = `--cols: minmax(220px,1.5fr) ${periodos.map(() => "minmax(200px,1fr)").join(" ")} 140px;`;
+  const cab = `<div class="acc-head" style="${estiloCols}"><div>Indicador</div>${periodos.map(([m, a]) => `<div>${esc(NOMBRE[m])} ${esc(a)}</div>`).join("")}<div>Estado</div></div>`;
+  return `<div class="acc-tabla">${cab}${lista.map(g => filaAccion(g, periodos, estiloCols)).join("")}</div>`;
+}
+
+function renderAcciones() {
+  const grupos = gruposAcciones();
+  const periodos = periodosAcciones();
+  const visibles = grupos.filter(pasaAccion);
+  const cuenta = e => ACCIONES.filter(a => a.estado === e).length;
+  document.getElementById("accKpis").innerHTML = [
+    ["Indicadores", grupos.length, "azul"],
+    ["Requieren acción", grupos.filter(g => g.requiere).length, "rojo"],
+    ["Pendientes", cuenta("Pendiente"), "ambar"],
+    ["Desfasadas", cuenta("Desfasado"), "rojo"],
+    ["Completadas", cuenta("Completado"), "verde"],
+  ].map(([t, n, c]) => `<div class="kpi ${c}"><span class="kpi-n">${fmtN.format(n)}</span><span class="kpi-t">${esc(t)}</span></div>`).join("");
+
+  const seg = document.getElementById("accSeg");
+  seg.innerHTML = ESTADOS_ACC.map(([v, t]) => `<button type="button" data-modo="${v}" aria-pressed="${accEstado === v}">${esc(t)}</button>`).join("");
+  seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { accEstado = b.dataset.modo; renderAcciones(); }));
+
+  document.getElementById("accMeta").textContent = periodos.length
+    ? `${fmtN.format(visibles.length)} de ${fmtN.format(grupos.length)} indicadores · ${periodos.map(([m, a]) => `${NOMBRE[m]} ${a}`).join(" y ")}`
+    : "Sin acciones cargadas";
+
+  const lista = document.getElementById("accLista");
+  if (!grupos.length) lista.innerHTML = `<p class="vacio-acc">Aún no hay acciones cargadas. Sube el archivo de acciones desde “1 · Cargar datos”.</p>`;
+  else if (!visibles.length) lista.innerHTML = `<p class="vacio-acc">Ningún indicador cumple este filtro.</p>`;
+  else lista.innerHTML = tablaAcciones(visibles, periodos);
+}
+
+// Excel de acciones: una fila por indicador y por mes, pensada para filtrar
+function formatoAccionesExcel(grupos) {
+  const cab = ["Ítem","Código(s)","Área","Período","Estado","Requiere acción","Acción","Responsables","Meta","Realizado","Desvío","Hechos","Puntos problemáticos"];
+  const filas = [];
+  grupos.forEach(g => {
+    g.filas.slice().sort((a, b) => (a.mes || 0) - (b.mes || 0)).forEach(f => {
+      const periodo = f.mes ? `${NOMBRE[f.mes]} ${f.anio}` : f.periodo;
+      const requiere = f.mes === g.ultimoMes && f.estado !== "Completado" ? "Sí" : "No";
+      filas.push([g.nombre, g.codigos.join(", "), g.area, periodo, f.estado, requiere, f.accion,
+        f.responsables, f.meta, f.realizado, f.desvio, f.hechos, f.puntos]);
+    });
+  });
+  return { cab, filas };
+}
+
+function ajustarHojaAcciones(hoja, cab) {
+  const anchos = [42, 16, 26, 16, 14, 16, 60, 30, 14, 14, 14, 60, 40];
+  hoja["!cols"] = cab.map((c, i) => ({ wch: anchos[i] || 16 }));
+  hoja["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: 0, c: cab.length - 1 } }) };
+  return hoja;
+}
+
+/* ---------- hoja de acciones con formato (título, resumen, cabecera fija, colores) ---------- */
+const XF = { base:0, titulo:1, resumen:2, cab:3, texto:4, textoBanda:5, centro:6, centroBanda:7, ok:8, pend:9, desf:10, si:11, no:12 };
+const ESTILOS_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="9">
+<font><sz val="10"/><color rgb="FF1D2630"/><name val="Arial"/><family val="2"/></font>
+<font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font>
+<font><i/><sz val="10"/><color rgb="FF1F4E78"/><name val="Arial"/><family val="2"/></font>
+<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font>
+<font><sz val="10"/><color rgb="FF1D2630"/><name val="Arial"/><family val="2"/></font>
+<font><b/><sz val="10"/><color rgb="FF1E6B34"/><name val="Arial"/><family val="2"/></font>
+<font><b/><sz val="10"/><color rgb="FF6B4F00"/><name val="Arial"/><family val="2"/></font>
+<font><b/><sz val="10"/><color rgb="FF9B1C1C"/><name val="Arial"/><family val="2"/></font>
+<font><sz val="10"/><color rgb="FF667085"/><name val="Arial"/><family val="2"/></font>
+</fonts>
+<fills count="9">
+<fill><patternFill patternType="none"/></fill>
+<fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF2F6FA3"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFE9F3FB"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFF5F9FD"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFDCF1E3"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFFF0B3"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFDE0E0"/><bgColor indexed="64"/></patternFill></fill>
+</fills>
+<borders count="2">
+<border><left/><right/><top/><bottom/><diagonal/></border>
+<border><left style="thin"><color rgb="FFD9E1EC"/></left><right style="thin"><color rgb="FFD9E1EC"/></right><top style="thin"><color rgb="FFD9E1EC"/></top><bottom style="thin"><color rgb="FFD9E1EC"/></bottom><diagonal/></border>
+</borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="13">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+<xf numFmtId="0" fontId="2" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="4" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+<xf numFmtId="0" fontId="4" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+<xf numFmtId="0" fontId="5" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+<xf numFmtId="0" fontId="6" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+<xf numFmtId="0" fontId="7" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+<xf numFmtId="0" fontId="7" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+<xf numFmtId="0" fontId="8" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+const CRC_TABLA = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLA[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+async function descomprimirRaw(u8) {
+  const flujo = new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(flujo).arrayBuffer());
+}
+
+async function leerZip(buffer) {
+  const u8 = new Uint8Array(buffer), dv = new DataView(buffer);
+  let fin = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { fin = i; break; }
+  if (fin < 0) throw new Error("archivo no válido");
+  const n = dv.getUint16(fin + 10, true);
+  let p = dv.getUint32(fin + 16, true);
+  const salida = [];
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("archivo dañado");
+    const metodo = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const loc = dv.getUint32(p + 42, true);
+    const nombre = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen));
+    const ds = loc + 30 + dv.getUint16(loc + 26, true) + dv.getUint16(loc + 28, true);
+    const crudo = u8.subarray(ds, ds + csize);
+    const datos = metodo === 0 ? crudo.slice() : (metodo === 8 ? await descomprimirRaw(crudo) : null);
+    if (!datos) throw new Error("compresión no soportada");
+    salida.push({ name: nombre, data: datos });
+    p += 46 + nlen + xlen + clen;
+  }
+  return salida;
+}
+
+function escribirZip(entradas) {
+  const enc = new TextEncoder(), partes = [], centrales = [];
+  let offset = 0;
+  for (const e of entradas) {
+    const nombre = enc.encode(e.name), crc = crc32(e.data), size = e.data.length;
+    const loc = new Uint8Array(30 + nombre.length), lv = new DataView(loc.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(12, 33, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, size, true); lv.setUint32(22, size, true);
+    lv.setUint16(26, nombre.length, true); loc.set(nombre, 30);
+    partes.push(loc, e.data);
+    const cen = new Uint8Array(46 + nombre.length), cv = new DataView(cen.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(14, 33, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, size, true); cv.setUint32(24, size, true);
+    cv.setUint16(28, nombre.length, true); cv.setUint32(42, offset, true); cen.set(nombre, 46);
+    centrales.push(cen);
+    offset += loc.length + size;
+  }
+  const cdTam = centrales.reduce((a, c) => a + c.length, 0);
+  const fin = new Uint8Array(22), fv = new DataView(fin.buffer);
+  fv.setUint32(0, 0x06054b50, true); fv.setUint16(8, entradas.length, true); fv.setUint16(10, entradas.length, true);
+  fv.setUint32(12, cdTam, true); fv.setUint32(16, offset, true);
+  const todo = [...partes, ...centrales, fin];
+  const total = todo.reduce((a, c) => a + c.length, 0);
+  const salida = new Uint8Array(total);
+  let o = 0; for (const c of todo) { salida.set(c, o); o += c.length; }
+  return salida;
+}
+
+function congelarEncabezado(xml, filas) {
+  const pane = `<pane ySplit="${filas}" topLeftCell="A${filas + 1}" activePane="bottomLeft" state="frozen"/>`;
+  if (/<sheetView[^>]*\/>/.test(xml)) return xml.replace(/<sheetView([^>]*)\/>/, `<sheetView$1>${pane}</sheetView>`);
+  if (/<sheetView[^>]*>/.test(xml)) return xml.replace(/(<sheetView[^>]*>)/, `$1${pane}`);
+  return xml;
+}
+
+// aplica los estilos a la hoja de acciones dentro del archivo ya generado
+async function estilizarHojaAcciones(buffer, indiceHoja, estilos) {
+  const entradas = await leerZip(buffer);
+  const nombreHoja = `xl/worksheets/sheet${indiceHoja}.xml`;
+  const dec = new TextDecoder(), enc = new TextEncoder();
+  entradas.forEach(e => {
+    if (e.name === nombreHoja) {
+      let xml = dec.decode(e.data);
+      estilos.forEach(({ r, c, xf }) => {
+        const dir = XLSX.utils.encode_cell({ r, c });
+        xml = xml.replace(new RegExp(`<c r="${dir}"( s="\\d+")?`), `<c r="${dir}" s="${xf}"`);
+      });
+      e.data = enc.encode(congelarEncabezado(xml, 4));
+    }
+    if (e.name === "xl/styles.xml") e.data = enc.encode(ESTILOS_XML);
+  });
+  return escribirZip(entradas).buffer;
+}
+
+// hoja de acciones: título, resumen, cabecera, datos con bandas por indicador y estados coloreados
+function construirHojaAcciones(grupos) {
+  const { cab, filas } = formatoAccionesExcel(grupos);
+  const n = cab.length;
+  const relleno = k => Array(k).fill("");
+  const titulo = [`Acciones por indicador · ${rangoPeriodos()}`, ...relleno(n - 1)];
+  const req = grupos.filter(g => g.requiere).length;
+  const resumen = [`${fmtN.format(ACCIONES.length)} registros · ${fmtN.format(grupos.length)} indicadores · ${fmtN.format(req)} requieren acción`, ...relleno(n - 1)];
+  const hoja = XLSX.utils.aoa_to_sheet([titulo, resumen, relleno(n), cab, ...filas]);
+  hoja["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: n - 1 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: n - 1 } }];
+  hoja["!rows"] = [{ hpt: 26 }, { hpt: 20 }, { hpt: 6 }, { hpt: 30 }];
+  const anchos = [42, 16, 26, 16, 14, 16, 60, 30, 14, 14, 14, 60, 40];
+  hoja["!cols"] = cab.map((c, i) => ({ wch: anchos[i] || 16 }));
+  hoja["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 3, c: 0 }, e: { r: 3 + filas.length, c: n - 1 } }) };
+
+  const CENTRADAS = new Set([1, 3, 8, 9, 10]);
+  const estilos = [];
+  for (let c = 0; c < n; c++) {
+    estilos.push({ r: 0, c, xf: XF.titulo });
+    estilos.push({ r: 1, c, xf: XF.resumen });
+    estilos.push({ r: 3, c, xf: XF.cab });
+  }
+  let banda = 0, anterior = null;
+  filas.forEach((fila, i) => {
+    if (fila[0] !== anterior) { banda = 1 - banda; anterior = fila[0]; }
+    fila.forEach((valor, c) => {
+      let xf;
+      if (c === 4) xf = valor === "Completado" ? XF.ok : valor === "Pendiente" ? XF.pend : valor === "Desfasado" ? XF.desf : (banda ? XF.centroBanda : XF.centro);
+      else if (c === 5) xf = valor === "Sí" ? XF.si : XF.no;
+      else if (CENTRADAS.has(c)) xf = banda ? XF.centroBanda : XF.centro;
+      else xf = banda ? XF.textoBanda : XF.texto;
+      estilos.push({ r: 4 + i, c, xf });
+    });
+  });
+  return { hoja, estilos };
+}
+
+async function exportarAcciones() {
+  const msg = document.getElementById("accMsg");
+  const grupos = gruposAcciones().filter(pasaAccion);
+  const { cab, filas } = formatoAccionesExcel(grupos);
+  if (!filas.length) { msg.textContent = "No hay acciones con este filtro para descargar."; return; }
+  const { hoja, estilos } = construirHojaAcciones(grupos);
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro, hoja, "Acciones");
+  const bytes = await estilizarHojaAcciones(XLSX.write(libro, { bookType: "xlsx", type: "array" }), 1, estilos);
+  const sufijo = accEstado === "todas" ? "" : `_${accEstado}`;
+  const nombre = `Acciones_${rangoPeriodos()}${sufijo}.xlsx`;
+  try {
+    const res = await guardarArchivo({ filename: nombre, data: bytes });
+    msg.textContent = `Descarga enviada (${res && res.status === "delivered" ? "entregada" : "guardada"}): ${nombre}`;
+  } catch (e) {
+    msg.textContent = mensajeExportError(e);
+  }
+}
+
+/* ---------- eventos ---------- */
+document.getElementById("prev").addEventListener("click", () => { pagina--; renderBody(); });
+document.getElementById("next").addEventListener("click", () => { pagina++; renderBody(); });
+document.getElementById("fTxt").addEventListener("input", aplicar);
+["fMes","fPersp","fOfi","fGer","fNulDes","fNulAcu"].forEach(id => document.getElementById(id).addEventListener("change", aplicar));
+document.getElementById("fLimpiar").addEventListener("click", () => {
+  tipoActivo = ""; indActivo = "";
+  renderTabs();
+  ["fMes","fPersp","fOfi","fGer","fNulDes","fNulAcu"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("fTxt").value = "";
+  aplicar();
+});
+document.getElementById("fArch").addEventListener("change", e => {
+  const archivos = [...e.target.files];
+  if (archivos.length) cargarArchivos(archivos);
+  e.target.value = "";
+});
+document.getElementById("btnCopiar").addEventListener("click", copiarFiltrado);
+document.getElementById("btnExcel").addEventListener("click", exportarExcel);
+document.getElementById("btnExpArea").addEventListener("click", exportarPorArea);
+/* ---------- indicadores faltantes: periodicidad y reporte del mes ---------- */
+const TODOS_LOS_MESES = [1,2,3,4,5,6,7,8,9,10,11,12];
+const ANUAL = [12], SEMESTRAL = [6,12], TRIMESTRAL = [3,6,9,12];
+// Periodicidad por nombre de ítem. null = todavía no definida (no se cuenta como faltante).
+// Los que no aparecen en esta lista se consideran mensuales.
+const PERIODICIDAD = [
+  ["Tasa de Siniestralidad de asistencia", [6,9,12]],
+  ["Índice de Productividad NS", ANUAL],
+  ["Índice de Productividad NS - SCZ", ANUAL],
+  ["Índice de Productividad NS - CBBA", ANUAL],
+  ["Índice de Productividad NS - LPZ", ANUAL],
+  ["Índice de Productividad NS - SCR", ANUAL],
+  ["Índice de Productividad NS - TJA", ANUAL],
+  ["Índice de Productividad NS - BNI", ANUAL],
+  ["Monto de Recupero Automotor", ANUAL],
+  ["Monto de Recupero Fianzas", ANUAL],
+  ["Monto de Recupero Generales", ANUAL],
+  ["% de procesos críticos automatizados", ANUAL],
+  ["% de proveedores críticos evaluados en seguridad", ANUAL],
+  ["% de riesgos críticos evaluados y mitigados", ANUAL],
+  ["ROE NS", ANUAL],
+  ["Estrategias de continuidad de negocio implementadas en la gestión", ANUAL],
+  ["Índice de Disponibilidad de Información Estratégica en Tableau", ANUAL],
+  ["Nivel de cumplimiento al nuevo Reglamento del Ente Regulador (995/2025)", SEMESTRAL],
+  ["Tasa de éxito en simulaciones de ingeniería social", ANUAL],
+  ["Cumplimiento del plan anual de capacitación", ANUAL],
+  ["Puntualidad en emisión de pólizas y Anexos NSPF", null],
+  ["Puntualidad en emisión de pólizas y Anexos NSVS", null],
+  ["% de contratos de proveedores médicos a bolivianos", ANUAL],
+  ["Siniestralidad de contratos de reaseguro - Automotor", TRIMESTRAL],
+  ["Siniestralidad de contratos de reaseguro - Generales", TRIMESTRAL],
+  ["Número de incumplimientos regulatorios", ANUAL],
+  ["Tasa de Cross-Selling de Seguros", SEMESTRAL],
+  ["Top of mind", SEMESTRAL],
+  ["Produccion Incremental de Productos Estratégicos", SEMESTRAL],
+  ["ROAS (retorno de la inversión publicitaria)", SEMESTRAL],
+  ["SEO (posicionamiento orgánico)", SEMESTRAL],
+];
+const normTxt = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9%]+/g, " ").trim();
+const PERIODO_POR_NOMBRE = new Map(PERIODICIDAD.map(([n, m]) => [normTxt(n), m]));
+
+function mesesDeIndicador(ind) {
+  for (const n of [ind.item, ind.nombre]) {
+    const k = normTxt(n);
+    if (PERIODO_POR_NOMBRE.has(k)) return PERIODO_POR_NOMBRE.get(k);
+  }
+  return TODOS_LOS_MESES;
+}
+
+function etiquetaPeriodo(meses) {
+  if (meses === null) return "Por definir";
+  if (meses.length === 12) return "Mensual";
+  if (meses.length === 1) return "Anual";
+  if (meses.length === 2) return "Semestral";
+  if (meses.length === 4) return "Trimestral";
+  return "Meses: " + meses.map(m => NOMBRE[m].slice(0, 3)).join(", ");
+}
+
+function mesesConArchivo() {
+  return new Set(ROWS.map(r => r["Orden Mes"]));
+}
+
+function faltMesActual() {
+  if (faltMes) return faltMes;
+  return ROWS.length ? Math.max(...ROWS.map(r => r["Orden Mes"])) : 1;
+}
+
+// Estado de reporte de cada indicador que le corresponde al mes:
+// Reportado · Acumulado manual (sin realizado, pero el acumulado es igual al del mes anterior) · Falta realizado (tiene meta) · Falta (sin meta ni realizado)
+const hayValor = v => v !== null && v !== undefined && v !== "";
+const ORDEN_ESTADO = { "Falta realizado": 0, "Falta": 1, "Acumulado manual": 2, "Reportado": 3 };
+const ESTADO_COLOR = { "Reportado": "#2f6b35", "Acumulado manual": "#9a7400", "Falta realizado": "#D4353E", "Falta": "#D4353E" };
+
+function indicadoresFaltantes(mes) {
+  const universo = new Map();  // código -> datos del indicador
+  const conDato = new Set();   // "código|mes" con Realizado informado
+  const metaMes = new Map();   // "código|mes" -> meta
+  const acumMes = new Map();   // "código|mes" -> realizado acumulado
+  ROWS.forEach(r => {
+    const cod = String(r["Código del ítem"] ?? "").trim();
+    if (!cod) return;
+    if (!universo.has(cod)) universo.set(cod, {
+      codigo: cod, item: r["Ítem"] || "", nombre: r["Nombre del ítem"] || r["Ítem"] || "",
+      area: r["Área"] || "Sin área", gerencia: r["Gerencia"] || "", tipo: r["Tipo Indicador"] || "", tipoGen: r["Tipo"] || "",
+    });
+    if (!universo.get(cod).tipo && r["Tipo Indicador"]) universo.get(cod).tipo = r["Tipo Indicador"];
+    if (!universo.get(cod).tipoGen && r["Tipo"]) universo.get(cod).tipoGen = r["Tipo"];
+    const k = cod + "|" + r["Orden Mes"];
+    if (hayValor(r["Realizado"])) conDato.add(k);
+    if (!metaMes.has(k)) metaMes.set(k, r["Meta"]);
+    if (!acumMes.has(k)) acumMes.set(k, r["Realizado acumulado"]);
+  });
+  const debe = [], pendientes = [];
+  universo.forEach(ind => {
+    const meses = mesesDeIndicador(ind);
+    if (meses === null) { pendientes.push(ind); return; }
+    if (!meses.includes(mes)) return;
+    const k = ind.codigo + "|" + mes;
+    const meta = metaMes.get(k) ?? null;
+    let estado;
+    if (conDato.has(k)) estado = "Reportado";
+    else {
+      const acum = acumMes.get(k), prev = acumMes.get(ind.codigo + "|" + (mes - 1));
+      if (hayValor(acum) && hayValor(prev) && acum === prev) estado = "Acumulado manual";
+      else estado = hayValor(meta) ? "Falta realizado" : "Falta";
+    }
+    debe.push({ ...ind, periodo: etiquetaPeriodo(meses), meta, estado, reportado: estado === "Reportado" });
+  });
+  return { debe, pendientes, cargado: mesesConArchivo().has(mes) };
+}
+
+const esFaltante = d => d.estado === "Falta realizado" || d.estado === "Falta";
+
+function coincideEstado(d) {
+  switch (faltEstado) {
+    case "faltan": return esFaltante(d);
+    case "falta-realizado": return d.estado === "Falta realizado";
+    case "falta-sin-meta": return d.estado === "Falta";
+    case "acumulado": return d.estado === "Acumulado manual";
+    case "reportados": return d.estado === "Reportado";
+    default: return true;
+  }
+}
+
+function coincideTipoGen(d) {
+  return !faltTipoGen || d.tipoGen === faltTipoGen;
+}
+
+function coincideTipo(d) {
+  if (!faltTipo) return true;
+  const t = String(d.tipo || "").toLowerCase();
+  if (faltTipo === "BSC") return t.startsWith("bsc");
+  if (faltTipo === "KPI") return t.startsWith("kpi");
+  return !t;  // SIN: sin clasificar
+}
+
+function filtrarFaltantes(mes) {
+  const { debe, pendientes, cargado } = indicadoresFaltantes(mes);
+  const base = debe.filter(d => coincideTipo(d) && coincideTipoGen(d) && (!faltArea || d.area === faltArea));
+  const lista = base
+    .filter(coincideEstado)
+    .sort((a, b) => (ORDEN_ESTADO[a.estado] - ORDEN_ESTADO[b.estado]) || a.area.localeCompare(b.area, "es") || a.nombre.localeCompare(b.nombre, "es"));
+  return { base, lista, pendientes, cargado };
+}
+
+function resumenFaltantes() {
+  const el = document.getElementById("faltResumenTexto");
+  if (!el) return;
+  if (!ROWS.length) { el.textContent = "Sin datos cargados"; return; }
+  const mes = faltMesActual();
+  const faltan = indicadoresFaltantes(mes).debe.filter(esFaltante).length;
+  el.textContent = faltan
+    ? `${fmtN.format(faltan)} indicadores sin reportar en ${NOMBRE[mes]}`
+    : `Todo reportado en ${NOMBRE[mes]}`;
+}
+
+function renderPeriodos() {
+  const grupos = new Map();
+  PERIODICIDAD.forEach(([nombre, meses]) => {
+    const etiqueta = etiquetaPeriodo(meses);
+    const detalle = meses === null ? "Por definir" : meses.map(m => NOMBRE[m]).join(", ");
+    if (!grupos.has(etiqueta)) grupos.set(etiqueta, { detalle, items: [] });
+    grupos.get(etiqueta).items.push(nombre);
+  });
+  const orden = ["Anual", "Semestral", "Trimestral", "Por definir"];
+  const claves = [...grupos.keys()].sort((a, b) => (orden.indexOf(a) + 1 || 9) - (orden.indexOf(b) + 1 || 9));
+  document.getElementById("faltPeriodos").innerHTML =
+    `<div class="panel-titulo" style="margin-bottom:8px">Indicadores que no son mensuales</div>` +
+    claves.map(k => {
+      const g = grupos.get(k);
+      const cuerpo = (k === "Por definir" || k.startsWith("Meses")) ? "" : ` (${g.detalle})`;
+      return `<details style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:600">${esc(k)}${esc(cuerpo)} · ${g.items.length} indicadores</summary>` +
+        `<ul style="margin:6px 0 0 18px;font-size:13px;line-height:1.6">${g.items.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>`;
+    }).join("") +
+    `<div class="meta">Los indicadores mensuales no aparecen aquí: deben reportar todos los meses.</div>`;
+}
+
+function renderFaltantes() {
+  const mes = faltMesActual();
+  const { base, lista, pendientes, cargado } = filtrarFaltantes(mes);
+  const cargados = mesesConArchivo();
+
+  // selectores
+  const selMes = document.getElementById("fMesFalt");
+  selMes.innerHTML = TODOS_LOS_MESES.map(m =>
+    `<option value="${m}">${NOMBRE[m]}${cargados.has(m) ? "" : " (sin archivo)"}</option>`).join("");
+  selMes.value = String(mes);
+
+  const areas = [...new Set(indicadoresFaltantes(mes).debe.filter(d => coincideTipo(d) && coincideTipoGen(d)).map(d => d.area))].sort((a, b) => a.localeCompare(b, "es"));
+  if (faltArea && !areas.includes(faltArea)) faltArea = "";
+  document.getElementById("fAreaFalt").innerHTML =
+    `<option value="">Todas las áreas</option>` + areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+  document.getElementById("fAreaFalt").value = faltArea;
+  document.getElementById("fEstadoFalt").value = faltEstado;
+  document.getElementById("fTipoFalt").value = faltTipo;
+  document.getElementById("fTipoGenFalt").value = faltTipoGen;
+
+  document.getElementById("faltMeta").textContent =
+    `${NOMBRE[mes]} 2026 · ${cargado ? "archivo cargado" : "todavía no hay archivo de este mes; todos sus indicadores aparecen como faltantes"}`;
+
+  const cuenta = e => base.filter(d => d.estado === e).length;
+  const reportados = cuenta("Reportado"), manual = cuenta("Acumulado manual");
+  const conMeta = cuenta("Falta realizado"), sinMeta = cuenta("Falta");
+  const pct = base.length ? Math.round(((reportados + manual) / base.length) * 100) + " %" : "—";
+  document.getElementById("faltKpis").innerHTML = [
+    ["Deben reportar", base.length, "azul", "todos"],
+    ["Reportados", reportados, "verde", "reportados"],
+    ["Acumulado manual", manual, "ambar", "acumulado"],
+    ["Falta realizado (con meta)", conMeta, "rojo", "falta-realizado"],
+    ["Falta (sin meta ni realizado)", sinMeta, "rojo", "falta-sin-meta"],
+    ["Cumplimiento", pct, "ambar", null],
+  ].map(([t, n, c, f]) => {
+    const clase = `kpi ${c}${f ? " clicable" : ""}${f && faltEstado === f ? " activo" : ""}`;
+    const extra = f ? ` data-filtro="${f}" role="button" tabindex="0" title="Filtrar la tabla por esto"` : "";
+    return `<div class="${clase}"${extra}><span class="kpi-n">${typeof n === "number" ? fmtN.format(n) : n}</span><span class="kpi-t">${esc(t)}</span></div>`;
+  }).join("");
+
+  document.getElementById("faltNota").innerHTML =
+    `Haz clic en una tarjeta para filtrar la tabla. Solo se cuentan los indicadores que deben reportar en el mes elegido según su periodicidad: mensuales todos los meses; semestrales en junio y diciembre; trimestrales en marzo, junio, septiembre y diciembre; anuales en diciembre.<br>` +
+    `<b>Acumulado manual:</b> no tiene realizado del mes, pero su realizado acumulado es igual al del mes anterior. Se considera cargado y no cuenta como faltante. El cumplimiento incluye estos casos.` +
+    (pendientes.length
+      ? `<br>Sin periodicidad definida, no se cuentan todavía: ${pendientes.map(p => esc(p.nombre)).join("; ")}.`
+      : "");
+
+  renderPeriodos();
+  document.getElementById("faltTabla").innerHTML = lista.length
+    ? `<table><thead><tr><th>Código</th><th>Indicador</th><th>Tipo</th><th>Tipo indicador</th><th>Área</th><th>Gerencia</th><th>Periodicidad</th><th>Meta</th><th>Estado</th></tr></thead><tbody>` +
+      lista.map(d => `<tr><td>${esc(d.codigo)}</td><td>${esc(d.nombre)}</td><td>${esc(d.tipoGen || "—")}</td><td>${esc(d.tipo || "Sin clasificar")}</td><td>${esc(d.area)}</td><td>${esc(d.gerencia)}</td><td>${esc(d.periodo)}</td><td>${esc(celdaTexto(d.meta) || "—")}</td><td><span style="color:${ESTADO_COLOR[d.estado]};font-weight:600">${esc(d.estado)}</span></td></tr>`).join("") +
+      `</tbody></table>`
+    : `<div class="meta" style="padding:14px">No hay indicadores con este filtro.</div>`;
+}
+
+async function exportarFaltantes() {
+  const msg = document.getElementById("faltMsg");
+  const mes = faltMesActual();
+  const { lista } = filtrarFaltantes(mes);
+  if (!lista.length) { msg.textContent = "No hay indicadores con este filtro para exportar."; return; }
+  const cab = ["Código del ítem", "Ítem", "Tipo", "Tipo Indicador", "Área", "Gerencia", "Periodicidad", "Mes del reporte", "Meta", "Estado"];
+  const datos = lista.map(d => [d.codigo, d.nombre, d.tipoGen || "", d.tipo || "", d.area, d.gerencia, d.periodo, NOMBRE[mes], d.meta ?? "", d.estado]);
+  const hoja = XLSX.utils.aoa_to_sheet([cab, ...datos]);
+  hoja["!cols"] = cab.map((c, i) => ({ wch: i === 1 ? 60 : i === 2 || i === 3 || i === 4 ? 30 : 18 }));
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro, hoja, "Faltantes");
+  const bytes = XLSX.write(libro, { bookType: "xlsx", type: "array" });
+  const etiTipo = { "": "", BSC: "_BSC", KPI: "_KPI", SIN: "_SinClasificar" }[faltTipo];
+  const nombre = `IndicadoresFaltantes_${NOMBRE[mes]}${etiTipo}.xlsx`;
+  try {
+    const res = await guardarArchivo({ filename: nombre, data: bytes });
+    msg.textContent = `Descarga enviada (${res && res.status === "delivered" ? "entregada" : "guardada"}): ${nombre} · ${fmtN.format(lista.length)} indicadores.`;
+  } catch (e) {
+    msg.textContent = mensajeExportError(e);
+  }
+}
+
+document.getElementById("btnFaltantes").addEventListener("click", () => mostrarVista("faltantes"));
+const elegirKpi = e => { const k = e.target.closest("[data-filtro]"); if (!k) return; faltEstado = k.dataset.filtro; renderFaltantes(); };
+document.getElementById("faltKpis").addEventListener("click", elegirKpi);
+document.getElementById("faltKpis").addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-filtro]")) { e.preventDefault(); elegirKpi(e); }
+});
+document.getElementById("btnVolverFalt").addEventListener("click", () => mostrarVista("matriz"));
+document.getElementById("btnExcelFalt").addEventListener("click", exportarFaltantes);
+document.getElementById("fMesFalt").addEventListener("change", e => { faltMes = Number(e.target.value); renderFaltantes(); });
+document.getElementById("fTipoGenFalt").addEventListener("change", e => { faltTipoGen = e.target.value; faltArea = ""; renderFaltantes(); });
+document.getElementById("fTipoFalt").addEventListener("change", e => { faltTipo = e.target.value; faltArea = ""; renderFaltantes(); });
+document.getElementById("fAreaFalt").addEventListener("change", e => { faltArea = e.target.value; renderFaltantes(); });
+document.getElementById("fEstadoFalt").addEventListener("change", e => { faltEstado = e.target.value; renderFaltantes(); });
+document.getElementById("btnInforme").addEventListener("click", exportarInforme);
+document.getElementById("btnFarosRojos").addEventListener("click", () => mostrarVistaFaros(true));
+document.getElementById("btnVolverMatriz").addEventListener("click", () => mostrarVistaFaros(false));
+document.getElementById("btnExcelFaros").addEventListener("click", exportarFaros);
+document.getElementById("btnAcciones").addEventListener("click", () => mostrarVista("acciones"));
+document.getElementById("btnVolverAcc").addEventListener("click", () => mostrarVista("matriz"));
+document.getElementById("btnExcelAcc").addEventListener("click", exportarAcciones);
+document.getElementById("accArea").addEventListener("change", e => { accArea = e.target.value; renderAcciones(); });
+document.getElementById("accTxt").addEventListener("input", e => { accTxt = e.target.value.trim().toLowerCase(); renderAcciones(); });
+if (window.claude && typeof window.claude.use === "function") {
+  window.claude.use("downloads").then(ns => {
+    DL = ns;
+  }).catch(() => {});
+}
+
+renderHead();
+actualizar();
+</script>
+</body>
+</html>
